@@ -43,64 +43,82 @@ fn main() {
         let command = command.trim();
 
         // ЗАМЕЧАНИЕ 4: "В match убрать повторение 'стена, дальше нельзя'" ИСПРАВЛЕНО: 14.10.26
-        let mut result = Step::Moved;
-        let mut action = "";
-
-        match command {
+        // ИСПРАВЛЕНО: 07.12.26 убрала лишнюю переменную action
+        let result = match command {
             // ИСПРАВЛЕНО: 28.10.26 движение относительно взгляда игрока
             // ОТ ПРЕПОДА: Стоит лучше сделать соответствующие функции у игрока (идти вперед, идти влево и т.д)
             // Чтобы не писать здесь магические числа 1 и 0, а просто player.move_forward
             // и тогда как раз функции могут возвращать результат не просто Step::Moved, а, к примеру, Step::MovedForward
             // соответственно action не нужен
-            "W" | "w" => { result = player.step(1, 0); action = "вперёд"; }
-            "S" | "s" => { result = player.step(-1, 0); action = "назад"; }
-            "A" | "a" => { result = player.step(0, -1); action = "влево"; }
-            "D" | "d" => { result = player.step(0, 1); action = "вправо"; }
-
+            // ИСПРАВЛЕНО: 07.12.26 добавлены отдельные методы движения
+            "W" | "w" => Some(player.move_forward()),
+            "S" | "s" => Some(player.move_backward()),
+            "A" | "a" => Some(player.move_left()),
+            "D" | "d" => Some(player.move_right()),
+            
             "R" | "r" => {
                 player.turn_right();
                 println!("Вы повернули направо!");
+                None
             }
             "L" | "l" => {
                 player.turn_left();
                 println!("Вы повернули налево!");
+                None
             }
-
-            // ИСПРАВЛЕНО: 18.11.26 лимит на карту убран, теперь видна только исследованная часть
-            "M" | "m" => print_map(&player),
-
+            
+             // ИСПРАВЛЕНО: 18.11.26 лимит на карту убран, теперь видна только исследованная часть
+             "M" | "m" => {
+                print_map(&player);
+                None
+            }
+            
             // ДОБАВЛЕНО: 18.11.26 двери открываются и закрываются по команде (дверь должна быть прямо перед игроком)
-            "O" | "o" => match player.block_ahead() {
-                Block::Door => {
-                    player.set_door_ahead(true);
-                    println!("Вы открыли дверь!");
+            "O" | "o" => {
+                match player.block_ahead() {
+                    Block::Door => {
+                        player.set_door_ahead(true);
+                        println!("Вы открыли дверь!");
+                    }
+                    Block::OpenDoor => println!("Дверь уже открыта."),
+                    _ => println!("Перед вами нет двери."),
                 }
-                Block::OpenDoor => println!("Дверь уже открыта."),
-                _ => println!("Перед вами нет двери."),
-            },
-            "C" | "c" => match player.block_ahead() {
-                Block::OpenDoor => {
-                    player.set_door_ahead(false);
-                    println!("Вы закрыли дверь!");
+                None
+            }
+            
+            "C" | "c" => {
+                match player.block_ahead() {
+                    Block::OpenDoor => {
+                        player.set_door_ahead(false);
+                        println!("Вы закрыли дверь!");
+                    }
+                    Block::Door => println!("Дверь уже закрыта."),
+                    _ => println!("Перед вами нет двери."),
                 }
-                Block::Door => println!("Дверь уже закрыта."),
-                _ => println!("Перед вами нет двери."),
-            },
-
+                None
+            }
+            
             // УБРАНО: 28.10.26 команды V и E и F больше не нужны, так как стены и выход рисуются автоматически после каждого хода.
             "Q" | "q" => {
                 println!("Вы вышли из подземелья.");
                 break;
             }
-
-            _ => println!("Неизвестная команда. Попробуйте ещё раз."),
-        }
-
+            
+            _ => {
+                println!("Неизвестная команда. Попробуйте ещё раз.");
+                None
+            }
+        };
+       
         // ИСПРАВЛЕНО: 14.10.26 единый вывод сообщения о движении, убирает дублирование кода
-        if !action.is_empty() {
+        // ИСПРАВЛЕНО: 07.12.26 результат движения содержит направление
+        if let Some(result) = result {
             // ИСПРАВЛЕНО: 18.11.26 у закрытой двери своё сообщение
             match result {
-                Step::Moved => println!("Вы идёте {}!", action),
+                Step::MovedForward => println!("Вы идёте вперёд!"),
+                Step::MovedBackward => println!("Вы идёте назад!"),
+                Step::MovedLeft => println!("Вы идёте влево!"),
+                Step::MovedRight => println!("Вы идёте вправо!"),
                 Step::Wall => println!("Стена! Дальше нельзя"),
                 Step::ClosedDoor => println!("Дверь закрыта! Откройте её командой O."),
             }

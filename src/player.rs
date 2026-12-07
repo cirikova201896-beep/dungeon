@@ -26,7 +26,10 @@ pub enum Direction {
 // ДОБАВЛЕНО: 18.11.26 результат шага: прошли, упёрлись в стену или в закрытую дверь
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Step {
-    Moved,
+    MovedForward,
+    MovedBackward,
+    MovedLeft,
+    MovedRight,
     Wall,
     ClosedDoor,
 }
@@ -114,9 +117,9 @@ impl Player {
 
     // ЗАМЕЧАНИЕ 2: "Всё движения и повороты сократить и упростить"
     // ИСПРАВЛЕНО: 28.10.26 один метод на все 4 клавиши, и движение теперь идёт относительно взгляда
-    pub fn step(&mut self, forward: isize, side: isize) -> Step {
+    // ИСПРАВЛЕНО: 07.12.26 метод возвращает результат с направлением движения
+    fn step(&mut self, forward: isize, side: isize, result: Step) -> Step {
         let (new_x, new_y) = self.cell_at(forward, side);
-
         // ИСПРАВЛЕНО: 18.11.26 закрытая дверь не пускает, как стена, но сообщение у неё своё
         match self.block_at(new_x, new_y) {
             Block::Wall => return Step::Wall,
@@ -127,9 +130,26 @@ impl Player {
         self.y = new_y as usize;
         // ДОБАВЛЕНО: 18.11.26 после каждого шага открываем карту вокруг игрока
         self.reveal();
-        Step::Moved
+        result
     }
-
+    // ИСПРАВЛЕНО: 07.12.26 отдельные методы движения по замечанию препода
+    // Движение вперёд
+    pub fn move_forward(&mut self) -> Step {
+        self.step(1, 0, Step::MovedForward)
+    }
+    // Движение назад
+    pub fn move_backward(&mut self) -> Step {
+        self.step(-1, 0, Step::MovedBackward)
+    }
+    // Движение влево
+    pub fn move_left(&mut self) -> Step {
+        self.step(0, -1, Step::MovedLeft)
+    }
+    // Движение вправо
+    pub fn move_right(&mut self) -> Step {
+        self.step(0, 1, Step::MovedRight)
+    }
+    
     // ДОБАВЛЕНО: 18.11.26 блок с учётом открытых дверей (get_block про двери ничего не знает)
     pub fn block_at(&self, x: isize, y: isize) -> Block {
         let block = self.level.get_block(x, y);
