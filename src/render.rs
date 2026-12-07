@@ -34,13 +34,16 @@ fn render_view(player: &Player) {
         // ИСПРАВЛЕНО: 18.11.26 закрытая дверь рисуется шаблоном двери, открытая это просто проём
         //ОТ ПРЕПОДА: можно немного упростить если использовать match как expression для присвоения
         // в переменную а ветку пустую Floor | OpenDoor через оператор continue
-        match player.block_at(block_x, block_y) {
-            Block::Wall => frame.overlay(wall::get_wall_template(pos), false),
-            Block::Door => frame.overlay(exit::get_door_template(pos), false),
-            // дверь выхода зелёная, обычные двери комнат обычного цвета
-            Block::Exit => frame.overlay(exit::get_door_template(pos), true),
-            Block::Floor | Block::OpenDoor => {}
-        }
+        // ИСПРАВЛЕНО: 07.12.26 match возвращает шаблон блока
+        let block = player.block_at(block_x, block_y);
+        let template = match block {
+            Block::Wall => wall::get_wall_template(pos),
+            Block::Door | Block::Exit => exit::get_door_template(pos),
+            Block::Floor | Block::OpenDoor => continue,
+        };
+                
+        // дверь выхода зелёная, обычные двери комнат обычного цвета
+        frame.overlay(template, block == Block::Exit);
     }
 
     frame.print();
