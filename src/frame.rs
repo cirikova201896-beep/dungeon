@@ -1,3 +1,4 @@
+use std::fmt;
 // ИЗМЕНЕНО: 07.12.26 вынесла кадр в отдельный файл
 // размеры кадра 
 const FRAME_WIDTH: usize = 26;
@@ -62,23 +63,25 @@ impl Frame {
         }
     }
 }
+}
 
     // Вывод кадра на экран
     // ИСПРАВЛЕНО: 18.11.26 зелёные символы выводятся через цветной код ANSI (92 - ярко-зелёный)
     // ОТ ПРЕПОДА: Лучше использовать стандартный трейт
-    pub fn print(&self) {
-        for y in 0..FRAME_HEIGHT {
-            let mut line = String::new(); // !!!!!!!!!! ОТ ПРЕПОДА: почему не использовать просто print вместо накопления в line?
-            for x in 0..FRAME_WIDTH {
-                if self.green[y][x] {
-                    line.push_str("\x1B[92m");
-                    line.push(self.pixels[y][x]);
-                    line.push_str("\x1B[0m");
-                } else {
-                    line.push(self.pixels[y][x]);
+    // ОТ ПРЕПОДА: почему не использовать просто print вместо накопления в line?
+    // ИСПРАВЛЕНО: 07.12.26 использую трейт Display и не накапливаю строку
+    impl fmt::Display for Frame {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            for y in 0..FRAME_HEIGHT {
+                for x in 0..FRAME_WIDTH {
+                    if self.green[y][x] {
+                        write!(f, "\x1B[92m{}\x1B[0m", self.pixels[y][x])?;
+                    } else {
+                        write!(f, "{}", self.pixels[y][x])?;
+                    }
                 }
+                writeln!(f)?;
             }
-            println!("{}", line);
+            Ok(())
         }
     }
-}

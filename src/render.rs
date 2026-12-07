@@ -46,7 +46,7 @@ fn render_view(player: &Player) {
         frame.overlay(template, block == Block::Exit);
     }
 
-    frame.print();
+    print!("{}", frame);
 }
 
 // пункт 4.4 вывод карты подземелья
