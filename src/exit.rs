@@ -205,3 +205,23 @@ pub fn get_door_template(pos: Position) -> &'static str {
 ╚════════════════════════╝"#,
     }
 }
+
+// ДОБАВЛЕНО: 07.12.26 границы двери в каждом шаблоне
+// Порядок: слева, справа, сверху, снизу
+pub fn door_area(pos: Position) -> (usize, usize, usize, usize) {
+    match pos {
+        Position::A => (1, 4, 6, 7),
+        Position::B => (21, 24, 6, 7),
+        Position::C => (6, 9, 6, 7),
+        Position::D => (16, 19, 6, 7),
+        Position::E => (11, 14, 6, 7),
+        Position::F => (1, 7, 5, 8),
+        Position::G => (18, 24, 5, 8),
+        Position::H => (9, 16, 5, 8),
+        Position::I => (1, 2, 4, 10),
+        Position::J => (23, 24, 4, 10),
+        Position::K => (6, 19, 4, 10),
+        Position::L => (1, 2, 3, 11),
+        Position::M => (23, 24, 3, 11),
+    }
+}

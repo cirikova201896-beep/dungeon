@@ -1,6 +1,7 @@
 use std::fmt;
+
 // ИЗМЕНЕНО: 07.12.26 вынесла кадр в отдельный файл
-// размеры кадра 
+// размеры кадра
 const FRAME_WIDTH: usize = 26;
 const FRAME_HEIGHT: usize = 14;
 
@@ -14,7 +15,6 @@ pub struct Frame {
 // ДОБАВЛЕНО: 18.11.26 часть шаблона двери (рамка, ручка, низ), а не стена вокруг неё.
 // Нужна, чтобы покрасить только дверь, а не весь блок.
 // !!! ОТ ПРЕПОДА: функция не должна зависить от символов картинки, надо проверять дверь/не дверь через карту и сравнение блоков
-
 // ИСПРАВЛЕНО: 07.12.26 убрала is_door_symbol, цвет теперь зависит от типа блока
 
 impl Frame {
@@ -26,10 +26,12 @@ impl Frame {
             pixels[0][x] = '═';
             pixels[FRAME_HEIGHT - 1][x] = '═';
         }
+
         for y in 1..FRAME_HEIGHT - 1 {
             pixels[y][0] = '║';
             pixels[y][FRAME_WIDTH - 1] = '║';
         }
+
         pixels[0][0] = '╔';
         pixels[0][FRAME_WIDTH - 1] = '╗';
         pixels[FRAME_HEIGHT - 1][0] = '╚';
@@ -41,47 +43,60 @@ impl Frame {
         }
     }
 
-    //шаблон поверх кадра
-    // ИСПРАВЛЕНО: 18.11.26 exit = true, если это дверь выхода: её рисуем зелёной
-    pub fn overlay(&mut self, template: &str, exit: bool) {
-    for (y, line) in template.lines().enumerate() {
-        if y >= FRAME_HEIGHT {
-            break;
-        }
-
-        // ИСПРАВЛЕНО: 07.12.26 убрала лишний Vec<char>
-        for (x, symbol) in line.chars().enumerate() {
-            if x >= FRAME_WIDTH {
+    // шаблон поверх кадра
+    // ИСПРАВЛЕНО: 18.11.26 дверь выхода рисуем зелёной
+    // ИСПРАВЛЕНО: 07.12.26 цвет задаётся для области двери
+    pub fn overlay(
+        &mut self,
+        template: &str,
+        green_area: Option<(usize, usize, usize, usize)>,
+    ) {
+        for (y, line) in template.lines().enumerate() {
+            if y >= FRAME_HEIGHT {
                 break;
             }
-            if symbol != '`' {
-                self.pixels[y][x] = symbol;
-                // цвет задаём заново, чтобы ближняя стена закрашивала дальнюю дверь
-                // ИСПРАВЛЕНО: 07.12.26 цвет зависит от типа блока
-                self.green[y][x] = exit;
+
+            // ИСПРАВЛЕНО: 07.12.26 убрала лишний Vec<char>
+            for (x, symbol) in line.chars().enumerate() {
+                if x >= FRAME_WIDTH {
+                    break;
+                }
+
+                if symbol != '`' {
+                    self.pixels[y][x] = symbol;
+
+                    // цвет задаём заново, чтобы ближняя стена закрашивала дальнюю дверь
+                    // ИСПРАВЛЕНО: 07.12.26 цвет зависит от типа блока и области двери
+                    self.green[y][x] = match green_area {
+                        Some((left, right, top, bottom)) => {
+                            x >= left && x <= right
+                                && y >= top && y <= bottom
+                        }
+                        None => false,
+                    };
+                }
             }
         }
     }
-}
 }
 
-    // Вывод кадра на экран
-    // ИСПРАВЛЕНО: 18.11.26 зелёные символы выводятся через цветной код ANSI (92 - ярко-зелёный)
-    // ОТ ПРЕПОДА: Лучше использовать стандартный трейт
-    // ОТ ПРЕПОДА: почему не использовать просто print вместо накопления в line?
-    // ИСПРАВЛЕНО: 07.12.26 использую трейт Display и не накапливаю строку
-    impl fmt::Display for Frame {
-        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-            for y in 0..FRAME_HEIGHT {
-                for x in 0..FRAME_WIDTH {
-                    if self.green[y][x] {
-                        write!(f, "\x1B[92m{}\x1B[0m", self.pixels[y][x])?;
-                    } else {
-                        write!(f, "{}", self.pixels[y][x])?;
-                    }
+// Вывод кадра на экран
+// ИСПРАВЛЕНО: 18.11.26 зелёные символы выводятся через цветной код ANSI (92 - ярко-зелёный)
+// ОТ ПРЕПОДА: Лучше использовать стандартный трейт
+// ОТ ПРЕПОДА: почему не использовать просто print вместо накопления в line?
+// ИСПРАВЛЕНО: 07.12.26 использую трейт Display и не накапливаю строку
+impl fmt::Display for Frame {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for y in 0..FRAME_HEIGHT {
+            for x in 0..FRAME_WIDTH {
+                if self.green[y][x] {
+                    write!(f, "\x1B[92m{}\x1B[0m", self.pixels[y][x])?;
+                } else {
+                    write!(f, "{}", self.pixels[y][x])?;
                 }
-                writeln!(f)?;
             }
-            Ok(())
+            writeln!(f)?;
         }
+        Ok(())
     }
+}

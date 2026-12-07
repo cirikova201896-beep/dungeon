@@ -43,7 +43,13 @@ fn render_view(player: &Player) {
         };
                 
         // дверь выхода зелёная, обычные двери комнат обычного цвета
-        frame.overlay(template, block == Block::Exit);
+        // ИСПРАВЛЕНО: 07.12.26 красим только область двери
+        let green_area = if block == Block::Exit {
+            Some(exit::door_area(pos))
+        } else {
+            None
+        };
+        frame.overlay(template, green_area);
     }
 
     print!("{}", frame);
