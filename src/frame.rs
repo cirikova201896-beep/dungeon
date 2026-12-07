@@ -13,24 +13,8 @@ pub struct Frame {
 // ДОБАВЛЕНО: 18.11.26 часть шаблона двери (рамка, ручка, низ), а не стена вокруг неё.
 // Нужна, чтобы покрасить только дверь, а не весь блок.
 // !!! ОТ ПРЕПОДА: функция не должна зависить от символов картинки, надо проверять дверь/не дверь через карту и сравнение блоков
-fn is_door_symbol(chars: &[char], x: usize) -> bool {
-    match chars[x] {
-        '╭' | '╮' | '─' | '│' | '◆' | '=' | '⌒' => true,
-        // нижняя черта двери это ряд '_' между двумя боковыми сторонами двери
-        '_' => {
-            let mut left = x;
-            while left > 0 && chars[left - 1] == '_' {
-                left -= 1;
-            }
-            let mut right = x;
-            while right + 1 < chars.len() && chars[right + 1] == '_' {
-                right += 1;
-            }
-            left > 0 && right + 1 < chars.len() && chars[left - 1] == '│' && chars[right + 1] == '│'
-        }
-        _ => false,
-    }
-}
+
+// ИСПРАВЛЕНО: 07.12.26 убрала is_door_symbol, цвет теперь зависит от типа блока
 
 impl Frame {
     // Пустой кадр: только рамка
@@ -59,23 +43,25 @@ impl Frame {
     //шаблон поверх кадра
     // ИСПРАВЛЕНО: 18.11.26 exit = true, если это дверь выхода: её рисуем зелёной
     pub fn overlay(&mut self, template: &str, exit: bool) {
-        for (y, line) in template.lines().enumerate() {
-            if y >= FRAME_HEIGHT {
+    for (y, line) in template.lines().enumerate() {
+        if y >= FRAME_HEIGHT {
+            break;
+        }
+
+        // ИСПРАВЛЕНО: 07.12.26 убрала лишний Vec<char>
+        for (x, symbol) in line.chars().enumerate() {
+            if x >= FRAME_WIDTH {
                 break;
             }
-            let chars: Vec<char> = line.chars().collect(); // !!!!!!!!!!!!!
-            for (x, &symbol) in chars.iter().enumerate() {
-                if x >= FRAME_WIDTH {
-                    break;
-                }
-                if symbol != '`' {
-                    self.pixels[y][x] = symbol;
-                    // цвет задаём заново, чтобы ближняя стена закрашивала дальнюю дверь
-                    self.green[y][x] = exit && is_door_symbol(&chars, x);
-                }
+            if symbol != '`' {
+                self.pixels[y][x] = symbol;
+                // цвет задаём заново, чтобы ближняя стена закрашивала дальнюю дверь
+                // ИСПРАВЛЕНО: 07.12.26 цвет зависит от типа блока
+                self.green[y][x] = exit;
             }
         }
     }
+}
 
     // Вывод кадра на экран
     // ИСПРАВЛЕНО: 18.11.26 зелёные символы выводятся через цветной код ANSI (92 - ярко-зелёный)
