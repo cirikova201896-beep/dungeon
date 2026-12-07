@@ -94,7 +94,7 @@ fn print_coordinates(player: &Player) {
         "\nКоординаты: X = {}, Y = {}, направление = {}",
         player.x,
         player.y,
-        player.direction_name()
+        player.direction()
     );
 }
 

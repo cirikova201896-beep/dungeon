@@ -1,5 +1,6 @@
 use crate::block::Block;
 use crate::levels::Level; // ДОБАВЛЕНО: 01.12.26 структура уровня подземелья
+use std::fmt;
 
 // ИЗМЕНЕНО: 07.12.26 вынесла игрока и его методы в отдельный файл
 
@@ -11,6 +12,20 @@ pub enum Direction {
     South,
     West,
 }
+
+// ДОБАВЛЕНО: 07.12.26 вывод направления через Display
+impl fmt::Display for Direction {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name = match self {
+            Direction::North => "Север",
+            Direction::East => "Восток",
+            Direction::South => "Юг",
+            Direction::West => "Запад",
+        };
+        write!(f, "{}", name)
+    }
+}
+
 // !!!!!!!!! ИСПРАВЛЕНО: 01.12.26 get_block перенесён в levels.rs!! теперь блок берём из текущей карты, а не только из MAZE.
 // УБРАНО: 07.12.26 старый закомментированный get_block
 // ДОБАВЛЕНО: 18.11.26 результат шага: прошли, упёрлись в стену или в закрытую дверь
@@ -187,13 +202,9 @@ impl Player {
     }
 
     // !!!! Название направления для вывода
-    pub fn direction_name(&self) -> &str {
-        match self.direction {
-            Direction::North => "Север",
-            Direction::East => "Восток",
-            Direction::South => "Юг",
-            Direction::West => "Запад",
-        }
+    // ИСПРАВЛЕНО: 07.12.26 название выводится через Display
+    pub fn direction(&self) -> Direction {
+        self.direction
     }
 
     // Символ игрока на карте
