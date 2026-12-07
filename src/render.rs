@@ -51,38 +51,33 @@ fn render_view(player: &Player) {
 
 // пункт 4.4 вывод карты подземелья
 // ИСПРАВЛЕНО: 28.10.26 вынесено в отдельную функцию, чтобы main был короче
+// ИСПРАВЛЕНО: 07.12.26 убрала накопление строки при выводе карты
 pub fn print_map(player: &Player) {
     println!("\nКарта подземелья (▒ - не исследовано, + - дверь, / - открытая дверь, X - выход):");
 
     // ИСПРАВЛЕНО: 01.12.26 выводим карту текущего уровня с её размерами
     // Строки идут сверху вниз (Y = height - 1 сверху, Y = 0 снизу)
     for row in (0..player.level.height).rev() {
-        let mut line = String::new();
         for col in 0..player.level.width {
-            // ИСПРАВЛЕНО: 14.10.26 (отрисовка через match по enum Block, а не через as_bytes)
-            let symbol = if col == player.x && row == player.y {
-                player.symbol()
+            if col == player.x && row == player.y {
+                print!("{} ", player.symbol());
             } else if !player.seen[row][col] {
                 // ДОБАВЛЕНО: 18.11.26 клетки, где игрок ещё не был, закрыты решёткой
-                '▒'
+                print!("▒ ");
             } else {
+                // ИСПРАВЛЕНО: 14.10.26 отрисовка через match по enum Block, а не через as_bytes
+                // ДОБАВЛЕНО: 18.11.26 выход на карте тоже зелёный
+                // ИСПРАВЛЕНО: 07.12.26 цвет выхода зависит от блока, а не символа
                 match player.block_at(col as isize, row as isize) {
-                    Block::Wall => '#',
-                    Block::Floor => '.',
-                    Block::Exit => 'X',
-                    Block::Door => '+',
-                    Block::OpenDoor => '/',
+                    Block::Wall => print!("# "),
+                    Block::Floor => print!(". "),
+                    Block::Exit => print!("\x1B[92mX\x1B[0m "),
+                    Block::Door => print!("+ "),
+                    Block::OpenDoor => print!("/ "),
                 }
-            };
-            // ДОБАВЛЕНО: 18.11.26 выход на карте тоже зелёный
-            if symbol == 'X' {
-                line.push_str("\x1B[92mX\x1B[0m");
-            } else {
-                line.push(symbol);
             }
-            line.push(' ');
         }
-        println!("{}", line);
+        println!();
     }
 }
 
