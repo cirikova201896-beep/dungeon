@@ -1,5 +1,6 @@
 use crate::block::Block;
 use crate::player::Direction;
+use std::ops::Index;
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
 // ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
@@ -234,12 +235,22 @@ impl Level {
 
     // Блок по координатам. Всё за границей текущей карты считается стеной.
     // !!!! убрать супер и изучить трейт Index и IndexMut
-    pub(super) fn get_block(&self, x: isize, y: isize) -> Block {
+    // ИСПРАВЛЕНО: 07.12.26 убрала super и добавила обращение через Index
+    pub fn get_block(&self, x: isize, y: isize) -> Block {
         if x < 0 || y < 0 || x >= self.width as isize || y >= self.height as isize {
             return Block::Wall;
         }
-        // Первая строка карты соответствует верхней координате Y.
-        self.map[self.height - 1 - y as usize][x as usize]
+        self[(x as usize, y as usize)]
+    }
+}
+
+// ДОБАВЛЕНО: 07.12.26 трейт Index по замечанию препода
+impl Index<(usize, usize)> for Level {
+    type Output = Block;
+
+    fn index(&self, (x, y): (usize, usize)) -> &Block {
+        // Первая строка карты соответствует верхней координате Y
+        &self.map[self.height - 1 - y][x]
     }
 }
 
