@@ -45,9 +45,9 @@ pub struct Player {
     // ДОБАВЛЕНО: 18.11.26 какие клетки карты уже открыты (типо туман войны), индексы [y][x]
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
     pub seen: Vec<Vec<bool>>,
-    // ДОБАВЛЕНО: 18.11.26 какие двери уже открыты, индексы [y][x]
+    // ДОБАВЛЕНО: 18.11.26 отдельный массив открытых дверей
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
-    open_doors: Vec<Vec<bool>>,
+    // УБРАНО: 07.12.26 теперь состояние двери хранится в самой карте
 }
 
 // методы игрока (Создание игрока)
@@ -60,7 +60,6 @@ impl Player {
             y: level.start_y,
             direction: level.direction,
             seen: vec![vec![false; level.width]; level.height],
-            open_doors: vec![vec![false; level.width]; level.height],
             level,
         };
         // стартовая клетка и всё вокруг неё сразу открыты
@@ -75,7 +74,6 @@ impl Player {
         self.y = level.start_y;
         self.direction = level.direction;
         self.seen = vec![vec![false; level.width]; level.height];
-        self.open_doors = vec![vec![false; level.width]; level.height];
         self.level = level;
         self.reveal();
     }
@@ -150,14 +148,10 @@ impl Player {
         self.step(0, 1, Step::MovedRight)
     }
     
-    // ДОБАВЛЕНО: 18.11.26 блок с учётом открытых дверей (get_block про двери ничего не знает)
+    // ДОБАВЛЕНО: 18.11.26 блок с учётом открытых дверей
+    // ИСПРАВЛЕНО: 07.12.26 состояние двери берём сразу из карты
     pub fn block_at(&self, x: isize, y: isize) -> Block {
-        let block = self.level.get_block(x, y);
-        // если это дверь, то клетка точно внутри карты, индексы безопасны
-        if block == Block::Door && self.open_doors[y as usize][x as usize] {
-            return Block::OpenDoor;
-        }
-        block
+        self.level.get_block(x, y)
     }
 
     // ДОБАВЛЕНО: 18.11.26 что находится прямо перед игроком
@@ -167,10 +161,17 @@ impl Player {
     }
 
     // ДОБАВЛЕНО: 18.11.26 открыть (true) или закрыть (false) дверь прямо перед игроком
+    // ИСПРАВЛЕНО: 07.12.26 меняем блок карты через IndexMut
     pub fn set_door_ahead(&mut self, open: bool) {
         let (x, y) = self.cell_at(1, 0);
-        if self.level.get_block(x, y) == Block::Door {
-            self.open_doors[y as usize][x as usize] = open;
+        let block = self.level.get_block(x, y);
+        
+        if block == Block::Door || block == Block::OpenDoor {
+            if open {
+                self.level[(x as usize, y as usize)] = Block::OpenDoor;
+            } else {
+                self.level[(x as usize, y as usize)] = Block::Door;
+            }
         }
     }
 

@@ -1,10 +1,9 @@
 use crate::block::Block;
 use crate::player::Direction;
-use std::ops::Index;
+use std::ops::{Index, IndexMut};
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
 // ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
-
 // Уровень 1: Заброшенные коридоры (7х7).
 const LEVEL_1: [[Block; 7]; 7] = [
     // Y = 6 (Верхняя граница карты)
@@ -251,6 +250,13 @@ impl Index<(usize, usize)> for Level {
     fn index(&self, (x, y): (usize, usize)) -> &Block {
         // Первая строка карты соответствует верхней координате Y
         &self.map[self.height - 1 - y][x]
+    }
+}
+
+// ДОБАВЛЕНО: 07.12.26 трейт IndexMut по замечанию препода
+impl IndexMut<(usize, usize)> for Level {
+    fn index_mut(&mut self, (x, y): (usize, usize)) -> &mut Block {
+        &mut self.map[self.height - 1 - y][x]
     }
 }
 
