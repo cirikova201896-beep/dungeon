@@ -1,8 +1,8 @@
 use crate::block::Block;
-use crate::{Direction, MAZE};
+use crate::Direction;
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
-// Первые четыре карты хранятся здесь, пятая - готовая карта из main.rs.
+// ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
 
 // Уровень 1: Заброшенные коридоры (7х7).
 const LEVEL_1: [[Block; 7]; 7] = [
@@ -128,6 +128,80 @@ const LEVEL_4: [[Block; 19]; 21] = [
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
 
+// пункт 4.1 размеры карты
+// ИСПРАВЛЕНО: 01.12.26 эти размеры относятся только к пятому уровню
+// ИСПРАВЛЕНО: 28.10.26 карта увеличена с 7х6 до 21х15
+// ИСПРАВЛЕНО: 18.11.26 карта увеличена до 25х19 и в неё добавлены комнаты
+// ИСПРАВЛЕНО: 18.11.26 карта переделана (25х29): больше лабиринта, комнаты маленькие, у каждой есть дверь
+// ИЗМЕНЕНО: 07.12.26 перенесла пятую карту из main.rs
+const MAP_WIDTH: usize = 25;
+const MAP_HEIGHT: usize = 29;
+
+// ИСПРАВЛЕНО: 28.10.26 карта увеличена с 7х6 до 21х15.
+// ИСПРАВЛЕНО: 18.11.26 карта 25х29: лабиринт и 8 маленьких комнат 3х3.
+// В каждую комнату ведёт дверь (Block::Door), всего дверей 14.
+// Первая строка - верхняя (Y = 28), последняя - нижняя (Y = 0).
+const MAZE: [[Block; MAP_WIDTH]; MAP_HEIGHT] = [
+    // Y = 28 (Верхняя граница карты)
+    [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
+    // Y = 27
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 26
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 25 (Старт игрока: x=2, y=25, маленькая комната слева сверху)
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 24
+    [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 23
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 22
+    [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
+    // Y = 21
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 20
+    [Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 19
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall],
+    // Y = 18
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 17
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall],
+    // Y = 16
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 15
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 14
+    [Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 13
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 12
+    [Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 11
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 10
+    [Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
+    // Y = 9
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 8
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 7
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 6
+    [Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Door, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
+    // Y = 5
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 4
+    [Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 3
+    [Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // Y = 2
+    [Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 1 (Выход: x=15, y=1)
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Exit, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    // Y = 0 (Нижняя граница карты)
+    [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
+];
+
 // ДОБАВЛЕНО: 01.12.26 данные одного уровня.
 // Vec нужен, потому что размеры карт разные, а структура Level одна на все уровни.
 pub struct Level {
@@ -182,7 +256,7 @@ pub(super) fn get_level(number: usize) -> Option<Level> {
             LEVEL_3.iter().map(|row| row.to_vec()).collect(), 1, 13)),
         4 => Some(Level::new(4, "Обитель призраков",
             LEVEL_4.iter().map(|row| row.to_vec()).collect(), 1, 19)),
-        // Уровень 5: используем готовую карту из main.rs, не копируем её описание.
+        // Уровень 5: Сердце кошмара (25х29)
         5 => Some(Level::new(5, "Сердце кошмара",
             MAZE.iter().map(|row| row.to_vec()).collect(), 2, 25)),
         _ => None,
