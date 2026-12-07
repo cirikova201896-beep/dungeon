@@ -1,4 +1,5 @@
-use crate::{Block, Direction, MAZE};
+use crate::block::Block;
+use crate::{Direction, MAZE};
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
 // Первые четыре карты хранятся здесь, пятая - готовая карта из main.rs.
