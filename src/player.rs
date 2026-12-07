@@ -1,0 +1,196 @@
+use crate::block::Block;
+use crate::levels::Level; // ДОБАВЛЕНО: 01.12.26 структура уровня подземелья
+
+// ИЗМЕНЕНО: 07.12.26 вынесла игрока и его методы в отдельный файл
+
+// ЗАМЕЧАНИЕ 3: "Через типаж в derive" ИСПРАВЛЕНО: 14.10.26
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+// !!!!!!!!! ИСПРАВЛЕНО: 01.12.26 get_block перенесён в levels.rs!! теперь блок берём из текущей карты, а не только из MAZE.
+
+// Блок по координатам. Всё, что за границей карты, считается стеной.
+// Координаты isize, потому что клетка рядом с игроком может быть с минусом.
+//fn get_block(x: isize, y: isize) -> Block {
+   // if x < 0 || y < 0 || x >= MAP_WIDTH as isize || y >= MAP_HEIGHT as isize {
+      //  return Block::Wall;
+    //}
+    // Первая строка MAZE это верхняя (Y = MAP_HEIGHT - 1), поэтому индекс считаем с конца.
+  //  MAZE[MAP_HEIGHT - 1 - y as usize][x as usize]
+//}
+
+// ДОБАВЛЕНО: 18.11.26 результат шага: прошли, упёрлись в стену или в закрытую дверь
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Step {
+    Moved,
+    Wall,
+    ClosedDoor,
+}
+
+// пункт 3 игрок
+// Координаты и направление находятся внутри структуры
+pub struct Player {
+    pub x: usize,
+    pub y: usize,
+    direction: Direction,
+    // ДОБАВЛЕНО: 01.12.26 текущий уровень подземелья
+    pub level: Level,
+    // ДОБАВЛЕНО: 18.11.26 какие клетки карты уже открыты (типо туман войны), индексы [y][x]
+    // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
+    pub seen: Vec<Vec<bool>>,
+    // ДОБАВЛЕНО: 18.11.26 какие двери уже открыты, индексы [y][x]
+    // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
+    open_doors: Vec<Vec<bool>>,
+}
+
+// методы игрока (Создание игрока)
+impl Player {
+      // ИСПРАВЛЕНО: 28.10.26  игрок смотрит на восток, там длинный коридор
+    // ИСПРАВЛЕНО: 01.12.26 стартовые координаты и направление берём из уровня
+    pub fn new(level: Level) -> Self {
+        let mut player = Self {
+            x: level.start_x,
+            y: level.start_y,
+            direction: level.direction,
+            seen: vec![vec![false; level.width]; level.height],
+            open_doors: vec![vec![false; level.width]; level.height],
+            level,
+        };
+        // стартовая клетка и всё вокруг неё сразу открыты
+        player.reveal();
+        player
+    }
+
+    // ДОБАВЛЕНО: 01.12.26 загрузка следующего уровня.
+    // Координаты, направление, туман войны и двери меняются для новой карты
+    pub fn load_level(&mut self, level: Level) {
+        self.x = level.start_x;
+        self.y = level.start_y;
+        self.direction = level.direction;
+        self.seen = vec![vec![false; level.width]; level.height];
+        self.open_doors = vec![vec![false; level.width]; level.height];
+        self.level = level;
+        self.reveal();
+    }
+
+    // ДОБАВЛЕНО: 18.11.26 открывает клетку игрока и 8 клеток вокруг неё,
+    // чтобы за нами на карте оставался след из пола и стен коридора
+    fn reveal(&mut self) {
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                let nx = self.x as isize + dx;
+                let ny = self.y as isize + dy;
+                // ИСПРАВЛЕНО: 01.12.26 проверяем границы текущего уровня
+                if nx >= 0 && ny >= 0 && nx < self.level.width as isize && ny < self.level.height as isize {
+                    self.seen[ny as usize][nx as usize] = true;
+                }
+            }
+        }
+    }
+
+    // Куда смотрит игрок и где у него правая рука: ((вперёд), (вправо)).
+    fn vectors(&self) -> ((isize, isize), (isize, isize)) {
+        match self.direction {
+            Direction::North => ((0, 1), (1, 0)),
+            Direction::East => ((1, 0), (0, -1)),
+            Direction::South => ((0, -1), (-1, 0)),
+            Direction::West => ((-1, 0), (0, 1)),
+        }
+    }
+
+    // Координаты клетки относительно игрока:
+    // forward это на сколько клеток вперёд, side это на сколько вправо (минус = влево).
+    pub fn cell_at(&self, forward: isize, side: isize) -> (isize, isize) {
+        let ((fx, fy), (rx, ry)) = self.vectors();
+        (
+            self.x as isize + fx * forward + rx * side,
+            self.y as isize + fy * forward + ry * side,
+        )
+    }
+
+    // ЗАМЕЧАНИЕ 2: "Всё движения и повороты сократить и упростить"
+    // ИСПРАВЛЕНО: 28.10.26 один метод на все 4 клавиши, и движение теперь идёт относительно взгляда
+    pub fn step(&mut self, forward: isize, side: isize) -> Step {
+        let (new_x, new_y) = self.cell_at(forward, side);
+
+        // ИСПРАВЛЕНО: 18.11.26 закрытая дверь не пускает, как стена, но сообщение у неё своё
+        match self.block_at(new_x, new_y) {
+            Block::Wall => return Step::Wall,
+            Block::Door => return Step::ClosedDoor,
+            _ => {}
+        }
+        self.x = new_x as usize;
+        self.y = new_y as usize;
+        // ДОБАВЛЕНО: 18.11.26 после каждого шага открываем карту вокруг игрока
+        self.reveal();
+        Step::Moved
+    }
+
+    // ДОБАВЛЕНО: 18.11.26 блок с учётом открытых дверей (get_block про двери ничего не знает)
+    pub fn block_at(&self, x: isize, y: isize) -> Block {
+        let block = self.level.get_block(x, y);
+        // если это дверь, то клетка точно внутри карты, индексы безопасны
+        if block == Block::Door && self.open_doors[y as usize][x as usize] {
+            return Block::OpenDoor;
+        }
+        block
+    }
+
+    // ДОБАВЛЕНО: 18.11.26 что находится прямо перед игроком
+    pub fn block_ahead(&self) -> Block {
+        let (x, y) = self.cell_at(1, 0);
+        self.block_at(x, y)
+    }
+
+    // ДОБАВЛЕНО: 18.11.26 открыть (true) или закрыть (false) дверь прямо перед игроком
+    pub fn set_door_ahead(&mut self, open: bool) {
+        let (x, y) = self.cell_at(1, 0);
+        if self.level.get_block(x, y) == Block::Door {
+            self.open_doors[y as usize][x as usize] = open;
+        }
+    }
+
+    // Поворот направо
+    pub fn turn_right(&mut self) {
+        self.direction = match self.direction {
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
+        };
+    }
+
+    // Поворот налево
+    pub fn turn_left(&mut self) {
+        self.direction = match self.direction {
+            Direction::North => Direction::West,
+            Direction::West => Direction::South,
+            Direction::South => Direction::East,
+            Direction::East => Direction::North,
+        };
+    }
+
+    // !!!! Название направления для вывода
+    pub fn direction_name(&self) -> &str {
+        match self.direction {
+            Direction::North => "Север",
+            Direction::East => "Восток",
+            Direction::South => "Юг",
+            Direction::West => "Запад",
+        }
+    }
+
+    // Символ игрока на карте
+    pub fn symbol(&self) -> char {
+        match self.direction {
+            Direction::North => '^',
+            Direction::East => '>',
+            Direction::South => 'v',
+            Direction::West => '<',
+        }
+    }
+}
