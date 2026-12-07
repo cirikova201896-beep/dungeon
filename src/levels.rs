@@ -263,7 +263,7 @@ impl IndexMut<(usize, usize)> for Level {
 // ДОБАВЛЕНО: 01.12.26 получение уровня по номеру.
 // Статический массив переводим в Vec<Vec<Block>>, чтобы карты разных размеров
 // можно было хранить в одной структуре. Карта по-прежнему хранит блоки, а не символы.
-pub(super) fn get_level(number: usize) -> Option<Level> {
+pub fn get_level(number: usize) -> Option<Level> {
     match number {
         1 => Some(Level::new(1, "Заброшенные коридоры",
             LEVEL_1.iter().map(|row| row.to_vec()).collect(), 1, 5)),
@@ -312,7 +312,7 @@ fn level_number(number: usize) -> &'static str {
 // ДОБАВЛЕНО: 01.12.26 вывод перехода на следующий уровень.
 // Лестница в фиолетовом цвете
 // Ожидание Enter будет в основном игровом цикле при подключении уровней.
-pub(super) fn print_transition(current: &Level, next: &Level) {
+pub fn print_transition(current: &Level, next: &Level) {
     println!("\nУРОВЕНЬ {} ПРОЙДЕН!", level_number(current.number));
     println!("За зелёной дверью вы обнаружили лестницу, ведущую глубже.\n");
     println!("\x1B[95m{}\x1B[0m", STAIRS);
