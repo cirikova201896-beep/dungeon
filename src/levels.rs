@@ -19,7 +19,8 @@ const LEVEL_1: [[Block; 7]; 7] = [
     // Y = 2
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 1
-    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в нижней части карты
+    [Block::Wall, Block::Chest(Item::Bandage), Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
@@ -238,7 +239,6 @@ impl Level {
                 1 => vec![
                 (2, 5, Item::Key),
                 (3, 5, Item::Note),
-                (1, 4, Item::Bandage),
                 (3, 4, Item::Bone),
                 ],
                 _ => Vec::new(),

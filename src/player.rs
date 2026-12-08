@@ -39,6 +39,7 @@ pub enum Step {
     Wall,
     ClosedDoor,
     LockedDoor, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в запертую дверь
+    Chest, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в сундук
 }
 
 // пункт 3 игрок
@@ -137,6 +138,7 @@ impl Player {
             // ИСПРАВЛЕНО: 08.12.26 запертая дверь тоже не пропускает игрока
             Block::Door => return Step::ClosedDoor,
             Block::LockedDoor => return Step::LockedDoor,
+            Block::Chest(_) | Block::OpenChest => return Step::Chest,
             _ => {}
         }
         self.x = new_x as usize;
@@ -261,5 +263,19 @@ impl Player {
         let item = self.level.take_item(self.x, self.y)?;
         self.add_item(item);
         Some(item)
+    }
+    
+    // ДОБАВЛЕНО: 08.12.26 открытие сундука перед игроком
+    pub fn open_chest_ahead(&mut self) -> Option<Item> {
+        let (x, y) = self.cell_at(1, 0);
+
+        match self.block_ahead() {
+            Block::Chest(item) => {
+                self.level[(x as usize, y as usize)] = Block::OpenChest;
+                self.add_item(item);
+                Some(item)
+            }
+            _ => None,
+        }
     }
 }
