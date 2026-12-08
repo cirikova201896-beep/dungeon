@@ -13,8 +13,9 @@ const LEVEL_1: [[Block; 7]; 7] = [
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Exit, Block::Wall],
     // Y = 4
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
-    // Y = 3
-    [Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+   // Y = 3
+   // ИСПРАВЛЕНО: 08.12.26 первая запертая дверь
+    [Block::Wall, Block::Wall, Block::LockedDoor, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
     // Y = 2
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 1

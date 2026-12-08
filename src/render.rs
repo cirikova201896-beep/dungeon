@@ -38,7 +38,7 @@ fn render_view(player: &Player) {
         let block = player.block_at(block_x, block_y);
         let template = match block {
             Block::Wall => wall::get_wall_template(pos),
-            Block::Door | Block::Exit => exit::get_door_template(pos),
+            Block::Door | Block::LockedDoor | Block::Exit => exit::get_door_template(pos),
             Block::Floor | Block::OpenDoor => continue,
         };
                 
@@ -83,6 +83,8 @@ pub fn print_map(player: &Player) {
                     Block::Exit => print!("\x1B[92mX\x1B[0m "),
                     Block::Door => print!("+ "),
                     Block::OpenDoor => print!("/ "),
+                    // ДОБАВЛЕНО: 08.12.26 запертая дверь на карте красного цвета
+                    Block::LockedDoor => print!("\x1B[91m!\x1B[0m "),
                 }
             }
         }
@@ -134,6 +136,8 @@ fn print_door_hint(player: &Player) {
     // дверь прямо перед игроком
     match player.block_ahead() {
         Block::Door => println!("Вы нашли дверь! Она закрыта, откройте её командой O."),
+        // ДОБАВЛЕНО: 08.12.26 подсказка о запертой двери
+        Block::LockedDoor => println!("На двери висит замок. Вам понадобится ключ."),
         Block::OpenDoor => println!("Перед вами открытая дверь. Её можно закрыть командой C."),
         Block::Exit => println!("Это зелёная дверь выхода! Идите вперёд (W)."),
         _ => {}

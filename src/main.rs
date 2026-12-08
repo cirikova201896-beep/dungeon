@@ -88,12 +88,20 @@ fn main() {
                 None
             }
             
-            // ДОБАВЛЕНО: 18.11.26 двери открываются и закрываются по команде (дверь должна быть прямо перед игроком)
+            // ДОБАВЛЕНО: 18.11.26 двери открываются и закрываются по команде
+            // ИСПРАВЛЕНО: 08.12.26 для запертой двери нужен ключ
             "O" | "o" => {
                 match player.block_ahead() {
                     Block::Door => {
                         player.set_door_ahead(true);
                         println!("Вы открыли дверь!");
+                    }
+                    Block::LockedDoor => {
+                        if player.unlock_door_ahead() {
+                            println!("Вы отперли дверь ржавым ключом!");
+                        } else {
+                            println!("Дверь заперта. Вам нужен ключ.");
+                        }
                     }
                     Block::OpenDoor => println!("Дверь уже открыта."),
                     _ => println!("Перед вами нет двери."),
@@ -108,6 +116,7 @@ fn main() {
                         println!("Вы закрыли дверь!");
                     }
                     Block::Door => println!("Дверь уже закрыта."),
+                    Block::LockedDoor => println!("Дверь уже заперта."),
                     _ => println!("Перед вами нет двери."),
                 }
                 None
@@ -136,6 +145,7 @@ fn main() {
                 Step::MovedRight => println!("Вы идёте вправо!"),
                 Step::Wall => println!("Стена! Дальше нельзя"),
                 Step::ClosedDoor => println!("Дверь закрыта! Откройте её командой O."),
+                Step::LockedDoor => println!("Дверь заперта! Вам нужен ключ."),
             }
         }
 

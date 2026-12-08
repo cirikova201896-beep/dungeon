@@ -38,6 +38,7 @@ pub enum Step {
     MovedRight,
     Wall,
     ClosedDoor,
+    LockedDoor, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в запертую дверь
 }
 
 // пункт 3 игрок
@@ -133,7 +134,9 @@ impl Player {
         // ИСПРАВЛЕНО: 18.11.26 закрытая дверь не пускает, как стена, но сообщение у неё своё
         match self.block_at(new_x, new_y) {
             Block::Wall => return Step::Wall,
+            // ИСПРАВЛЕНО: 08.12.26 запертая дверь тоже не пропускает игрока
             Block::Door => return Step::ClosedDoor,
+            Block::LockedDoor => return Step::LockedDoor,
             _ => {}
         }
         self.x = new_x as usize;
@@ -184,6 +187,27 @@ impl Player {
             } else {
                 self.level[(x as usize, y as usize)] = Block::Door;
             }
+        }
+    }
+        // ДОБАВЛЕНО: 08.12.26 открытие запертой двери с помощью ключа
+    pub fn unlock_door_ahead(&mut self) -> bool {
+        let (x, y) = self.cell_at(1, 0);
+
+        // Проверяем, действительно ли перед игроком запертая дверь
+        if self.block_ahead() != Block::LockedDoor {
+            return false;
+        }
+
+        // Ищем ключ в инвентаре
+        if let Some(index) = self.inventory.iter().position(|&item| item == Item::Key) {
+            // Убираем использованный ключ
+            self.inventory.remove(index);
+
+            // Открываем дверь через IndexMut
+            self.level[(x as usize, y as usize)] = Block::OpenDoor;
+            true
+        } else {
+            false
         }
     }
 
