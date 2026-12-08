@@ -1,6 +1,7 @@
 use crate::block::Block;
 use crate::levels::Level; // ДОБАВЛЕНО: 01.12.26 структура уровня подземелья
 use std::fmt;
+use crate::item::Item;
 
 // ИЗМЕНЕНО: 07.12.26 вынесла игрока и его методы в отдельный файл
 
@@ -50,6 +51,9 @@ pub struct Player {
     // ДОБАВЛЕНО: 18.11.26 какие клетки карты уже открыты (типо туман войны), индексы [y][x]
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
     pub seen: Vec<Vec<bool>>,
+
+    // ДОБАВЛЕНО: 08.12.26 инвентарь игрока, хранит найденные предметы
+    inventory: Vec<Item>,
     // ДОБАВЛЕНО: 18.11.26 отдельный массив открытых дверей
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
     // УБРАНО: 07.12.26 теперь состояние двери хранится в самой карте
@@ -65,6 +69,8 @@ impl Player {
             y: level.start_y,
             direction: level.direction,
             seen: vec![vec![false; level.width]; level.height],
+            // ДОБАВЛЕНО: 08.12.26 в начале игры инвентарь пустой
+            inventory: Vec::new(),
             level,
         };
         // стартовая клетка и всё вокруг неё сразу открыты
@@ -215,5 +221,21 @@ impl Player {
             Direction::South => 'v',
             Direction::West => '<',
         }
+    }
+    // ДОБАВЛЕНО: 08.12.26 добавление найденного предмета в инвентарь
+    pub fn add_item(&mut self, item: Item) {
+        self.inventory.push(item);
+    }
+
+    // ДОБАВЛЕНО: 08.12.26 просмотр инвентаря игрока
+    pub fn inventory(&self) -> &[Item] {
+        &self.inventory
+    }
+
+    // ДОБАВЛЕНО: 08.12.26 подбор предмета в текущей клетке игрока
+    pub fn pick_item(&mut self) -> Option<Item> {
+        let item = self.level.take_item(self.x, self.y)?;
+        self.add_item(item);
+        Some(item)
     }
 }

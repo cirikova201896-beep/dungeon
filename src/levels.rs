@@ -1,6 +1,7 @@
 use crate::block::Block;
 use crate::player::Direction;
 use std::ops::{Index, IndexMut};
+use crate::item::Item;
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
 // ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
@@ -213,6 +214,8 @@ pub struct Level {
     pub start_x: usize,
     pub start_y: usize,
     pub direction: Direction,
+    // ДОБАВЛЕНО: 08.12.26 предметы на уровне (x, y, предмет)
+    items: Vec<(usize, usize, Item)>,
 }
 
 impl Level {
@@ -229,6 +232,16 @@ impl Level {
             start_x,
             start_y,
             direction: Direction::East,
+            // ДОБАВЛЕНО: 08.12.26 размещение предметов на карте
+            items: match number {
+                1 => vec![
+                (2, 5, Item::Key),
+                (3, 5, Item::Note),
+                (1, 4, Item::Bandage),
+                (3, 4, Item::Bone),
+                ],
+                _ => Vec::new(),
+            },
         }
     }
 
@@ -240,6 +253,25 @@ impl Level {
             return Block::Wall;
         }
         self[(x as usize, y as usize)]
+    }
+    // ДОБАВЛЕНО: 08.12.26 поиск номера предмета по координатам
+    fn item_index(&self, x: usize, y: usize) -> Option<usize> {
+        self.items.iter().position(|&(item_x, item_y, _)| {
+            item_x == x && item_y == y
+        })
+    }
+
+    // ДОБАВЛЕНО: 08.12.26 какой предмет находится в клетке
+    pub fn item_at(&self, x: usize, y: usize) -> Option<Item> {
+        let index = self.item_index(x, y)?;
+        Some(self.items[index].2)
+    }
+
+    // ДОБАВЛЕНО: 08.12.26 забираем предмет с карты
+    pub fn take_item(&mut self, x: usize, y: usize) -> Option<Item> {
+        let index = self.item_index(x, y)?;
+        let (_, _, item) = self.items.remove(index);
+        Some(item)
     }
 }
 

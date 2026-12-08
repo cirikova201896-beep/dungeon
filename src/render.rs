@@ -59,7 +59,7 @@ fn render_view(player: &Player) {
 // ИСПРАВЛЕНО: 28.10.26 вынесено в отдельную функцию, чтобы main был короче
 // ИСПРАВЛЕНО: 07.12.26 убрала накопление строки при выводе карты
 pub fn print_map(player: &Player) {
-    println!("\nКарта подземелья (▒ - не исследовано, + - дверь, / - открытая дверь, X - выход):");
+    println!("\nКарта подземелья (▒ - не исследовано, * - предмет, + - дверь, / - открытая дверь, X - выход):");
 
     // ИСПРАВЛЕНО: 01.12.26 выводим карту текущего уровня с её размерами
     // Строки идут сверху вниз (Y = height - 1 сверху, Y = 0 снизу)
@@ -70,7 +70,10 @@ pub fn print_map(player: &Player) {
             } else if !player.seen[row][col] {
                 // ДОБАВЛЕНО: 18.11.26 клетки, где игрок ещё не был, закрыты решёткой
                 print!("▒ ");
-            } else {
+                // ДОБАВЛЕНО: 08.12.26 предметы в исследованных клетках
+                } else if player.level.item_at(col, row).is_some() {
+                    print!("\x1B[93m*\x1B[0m ");
+                } else {
                 // ИСПРАВЛЕНО: 14.10.26 отрисовка через match по enum Block, а не через as_bytes
                 // ДОБАВЛЕНО: 18.11.26 выход на карте тоже зелёный
                 // ИСПРАВЛЕНО: 07.12.26 цвет выхода зависит от блока, а не символа
@@ -110,7 +113,14 @@ pub fn show(player: &Player) {
     // пункт 12 вид перед игроком (стены и выход из wall.rs и exit.rs)
     println!();
     render_view(player);
+    
+    // ДОБАВЛЕНО: 08.12.26 инвентарь виден после каждого хода
+    show_inventory(player);
 
+    // ДОБАВЛЕНО: 08.12.26 подсказка о предмете в текущей клетке
+    if let Some(item) = player.level.item_at(player.x, player.y) {
+        println!("Вы нашли: {}. Нажмите E, чтобы подобрать.", item);
+    }
     print_door_hint(player);
 }
 
@@ -128,4 +138,33 @@ fn print_door_hint(player: &Player) {
         Block::Exit => println!("Это зелёная дверь выхода! Идите вперёд (W)."),
         _ => {}
     }
+}
+// ДОБАВЛЕНО: 08.12.26 вывод содержимого инвентаря
+pub fn print_inventory(player: &Player) {
+    println!("\n========== ИНВЕНТАРЬ ==========");
+
+    if player.inventory().is_empty() {
+        println!("Инвентарь пуст.");
+    } else {
+        for (index, item) in player.inventory().iter().enumerate() {
+            println!("{}. {}", index + 1, item);
+        }
+    }
+
+    println!("===============================");
+}
+
+// ДОБАВЛЕНО: 08.12.26 краткий инвентарь под кадром подземелья
+fn show_inventory(player: &Player) {
+    print!("Инвентарь: ");
+
+    if player.inventory().is_empty() {
+        print!("[ Пусто ]");
+    } else {
+        for item in player.inventory() {
+            print!("[ {} ] ", item);
+        }
+    }
+
+    println!();
 }
