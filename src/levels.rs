@@ -10,7 +10,7 @@ const LEVEL_1: [[Block; 7]; 7] = [
     // Y = 6 (Верхняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
     // Y = 5 (Старт игрока: x=1, Выход: x=5)
-    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Exit, Block::Wall],
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::LockedExit, Block::Wall],
     // Y = 4
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
    // Y = 3
@@ -47,7 +47,7 @@ const LEVEL_2: [[Block; 11]; 11] = [
     // Y = 2
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 1 (Выход: x=9)
-    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Exit, Block::Wall],
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::LockedExit, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
@@ -82,7 +82,7 @@ const LEVEL_3: [[Block; 15]; 15] = [
     // Y = 2
     [Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Wall],
     // Y = 1 (Выход: x=13)
-    [Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Exit, Block::Wall],
+    [Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::LockedExit, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
@@ -129,7 +129,7 @@ const LEVEL_4: [[Block; 19]; 21] = [
     // Y = 2
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
     // Y = 1 (Выход: x=1)
-    [Block::Wall, Block::Exit, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
+    [Block::Wall, Block::LockedExit, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
@@ -204,7 +204,7 @@ const MAZE: [[Block; MAP_WIDTH]; MAP_HEIGHT] = [
     // Y = 2
     [Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 1 (Выход: x=15, y=1)
-    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Exit, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::LockedExit, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
@@ -240,29 +240,36 @@ impl Level {
             direction: Direction::East,
             // ДОБАВЛЕНО: 08.12.26 размещение предметов на карте
             // ИСПРАВЛЕНО: 08.12.26 предметы распределены по пяти уровням
+            // ДОБАВЛЕНО: 09.12.26 ключи выходов на каждом уровне
             items: match number {
                 1 => vec![
                 (3, 4, Item::Key),
                 (5, 1, Item::Note),
+                (4, 1, Item::ExitKey(1)),
                 ],
                 2 => vec![
                 (1, 1, Item::Note),
                 (9, 7, Item::Bone),
+                (7, 9, Item::ExitKey(2)),
                 ],
                 3 => vec![
                 (9, 9, Item::Note),
-                ],
-                4 => vec![
-                (16, 17, Item::Note),
-                ],
-                5 => vec![
-                (19, 7, Item::Note),
-                (3, 5, Item::Bone),
-                ],
-                _ => Vec::new(),
-            },
-        }
+            (7, 3, Item::ExitKey(3)),
+            ],
+            4 => vec![
+            (16, 17, Item::Note),
+            (4, 15, Item::ExitKey(4)),
+            ],
+            5 => vec![
+            (19, 7, Item::Note),
+            (3, 5, Item::Bone),
+            (8, 3, Item::ExitKey(5)),
+            ],
+            _ => Vec::new(),
+        },
+
     }
+}
 
     // Блок по координатам. Всё за границей текущей карты считается стеной.
     // !!!! убрать супер и изучить трейт Index и IndexMut

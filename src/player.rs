@@ -40,6 +40,7 @@ pub enum Step {
     ClosedDoor,
     LockedDoor, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в запертую дверь
     Chest, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в сундук
+    LockedExit, // ДОБАВЛЕНО: 09.12.26 игрок упёрся в запертый выход
 }
 
 // пункт 3 игрок
@@ -138,6 +139,7 @@ impl Player {
             // ИСПРАВЛЕНО: 08.12.26 запертая дверь тоже не пропускает игрока
             Block::Door => return Step::ClosedDoor,
             Block::LockedDoor => return Step::LockedDoor,
+            Block::LockedExit => return Step::LockedExit, // ДОБАВЛЕНО: 09.12.26 нельзя пройти через запертый выход
             Block::Chest(_) | Block::OpenChest => return Step::Chest,
             _ => {}
         }
@@ -212,6 +214,30 @@ impl Player {
             false
         }
     }
+
+// ДОБАВЛЕНО: 09.12.26 открытие выхода ключом текущего уровня
+pub fn unlock_exit_ahead(&mut self) -> bool {
+    let (x, y) = self.cell_at(1, 0);
+
+    // Проверяем, находится ли перед игроком запертый выход
+    if self.block_ahead() != Block::LockedExit {
+        return false;
+    }
+
+    // Ключ должен подходить к текущему уровню
+    let key = Item::ExitKey(self.level.number);
+
+    // Ищем нужный ключ в инвентаре
+    if let Some(index) = self.inventory.iter().position(|&item| item == key) {
+        self.inventory.remove(index);
+
+        // Запертый выход становится доступным для прохода
+        self.level[(x as usize, y as usize)] = Block::Exit;
+        true
+    } else {
+        false
+    }
+}
 
     // Поворот направо
     pub fn turn_right(&mut self) {

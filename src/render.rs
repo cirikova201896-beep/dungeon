@@ -3,6 +3,7 @@ use crate::player::Player;
 use crate::frame::Frame;
 use crate::exit::Position;
 use crate::{exit, wall, chest};
+use crate::item::Item;
 
 // ИЗМЕНЕНО: 07.12.26 вынесла отрисовку подземелья в отдельный файл
 // ЗАМЕЧАНИЕ 6: "Надо выводить не больше 13." ИСПРАВЛЕНО: 14.10.26
@@ -39,7 +40,7 @@ fn render_view(player: &Player) {
 
         let template = match block {
             Block::Wall => wall::get_wall_template(pos),
-            Block::Door | Block::LockedDoor | Block::Exit => exit::get_door_template(pos),
+            Block::Door | Block::LockedDoor | Block::LockedExit | Block::Exit => exit::get_door_template(pos),
 
             // ДОБАВЛЕНО: 08.12.26 сундук прямо перед игроком
             Block::Chest(_) | Block::OpenChest => {
@@ -54,7 +55,7 @@ fn render_view(player: &Player) {
 
         // дверь выхода зелёная, обычные двери комнат обычного цвета
         // ИСПРАВЛЕНО: 07.12.26 красим только область двери
-        let green_area = if block == Block::Exit {
+        let green_area = if block == Block::Exit || block == Block::LockedExit { // ИСПРАВЛЕНО: 09.12.26 запертый выход тоже зелёный
             Some(exit::door_area(pos))
         } else {
             None
@@ -83,8 +84,12 @@ pub fn print_map(player: &Player) {
                 print!("▒ ");
 
             // ДОБАВЛЕНО: 08.12.26 предметы в исследованных клетках
-            } else if player.level.item_at(col, row).is_some() {
-                print!("\x1B[93m*\x1B[0m ");
+            // ИСПРАВЛЕНО: 09.12.26 ключ выхода отмечен зелёным
+            } else if let Some(item) = player.level.item_at(col, row) {
+                match item {
+                    Item::ExitKey(_) => print!("\x1B[92m*\x1B[0m "),
+                    _ => print!("\x1B[93m*\x1B[0m "),
+                }
             } else {
                 // ИСПРАВЛЕНО: 14.10.26 отрисовка через match по enum Block, а не через as_bytes
                 // ДОБАВЛЕНО: 18.11.26 выход на карте тоже зелёный
@@ -92,7 +97,7 @@ pub fn print_map(player: &Player) {
                 match player.block_at(col as isize, row as isize) {
                     Block::Wall => print!("# "),
                     Block::Floor => print!(". "),
-                    Block::Exit => print!("\x1B[92mX\x1B[0m "),
+                    Block::Exit | Block::LockedExit => print!("\x1B[92mX\x1B[0m "), // ИСПРАВЛЕНО: 09.12.26 оба состояния выхода отмечены зелёным
                     Block::Door => print!("+ "),
                     Block::OpenDoor => print!("/ "),
 
@@ -159,7 +164,9 @@ fn print_door_hint(player: &Player) {
         Block::LockedDoor => println!("На двери висит замок. Вам понадобится ключ."),
 
         Block::OpenDoor => println!("Перед вами открытая дверь. Её можно закрыть командой C."),
-        Block::Exit => println!("Это зелёная дверь выхода! Идите вперёд (W)."),
+        // ДОБАВЛЕНО: 09.12.26 подсказки для двух состояний выхода
+        Block::LockedExit => println!("Зелёная дверь заперта. Найдите ключ и нажмите O."),
+        Block::Exit => println!("Выход открыт! Идите вперёд (W)."),
 
         // ДОБАВЛЕНО: 08.12.26 подсказки о сундуках
         Block::Chest(_) => println!("Перед вами старый сундук. Нажмите O, чтобы открыть."),
