@@ -82,6 +82,18 @@ fn render_view(player: &Player) {
         frame.overlay(template, color_area, color);
     }
 
+    // ДОБАВЛЕНО: 09.12.26 надписи непосредственно на стенах
+    // ИСПРАВЛЕНО: 09.12.26 отдельный рисунок надписи
+    if player.block_ahead() == Block::Wall {
+        let (x, y) = player.cell_at(1, 0);
+        
+        if let Some(mark) = puzzle::wall_mark(player.level.number, x, y) {
+            frame.write_wall_mark(mark);
+        } else if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
+            frame.write_wall_hint(hint);
+        }
+    }
+
     print!("{}", frame);
 }
 
@@ -170,6 +182,7 @@ pub fn show(player: &Player) {
 }
 
 // ДОБАВЛЕНО: 09.12.26 надписи на стенах перед игроком
+// ИСПРАВЛЕНО: 09.12.26 чтение оформленных надписей по команде P
 fn print_wall_hint(player: &Player) {
     // Координаты клетки прямо перед игроком
     let (x, y) = player.cell_at(1, 0);
@@ -177,8 +190,13 @@ fn print_wall_hint(player: &Player) {
     // Надписи могут находиться только на стенах
     if player.block_at(x, y) == Block::Wall {
         if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
-            println!("\nНа стене выцарапана странная надпись:");
-            println!("\x1B[91m{}\x1B[0m", hint);
+            if puzzle::wall_mark(player.level.number, x, y).is_some() {
+                println!("\n\x1B[91mВы заметили странную надпись и следы когтей на стене...\x1B[0m");
+                println!("Нажмите P, чтобы прочитать надпись.");
+            } else {
+                println!("\nНа стене выцарапана странная надпись:");
+                println!("\x1B[91m{}\x1B[0m", hint);
+            }
         }
     }
 }

@@ -86,6 +86,60 @@ impl Frame {
             }
         }
     }
+
+    // ДОБАВЛЕНО: 09.12.26 вывод надписей внутри рисунка стены
+    pub fn write_wall_hint(&mut self, hint: &str) {
+        // Начальные координаты текста внутри стены
+        let mut x = 5;
+        let mut y = 3;
+
+        // Разделяем надпись на отдельные слова
+        for word in hint.split_whitespace() {
+            let width = word.chars().count();
+
+            // Слишком длинное слово не поместится на стене
+            if width > 16 {
+                continue;
+            }
+
+            // Если слово не помещается, переходим на новую строку
+            if x + width > 21 {
+                x = 5;
+                y += 1;
+            }
+            
+            // Не выходим за нижнюю границу стены
+            if y > 9 {
+                break;
+            }
+            
+            // Записываем символы надписи в кадр
+            for symbol in word.chars() {
+                self.pixels[y][x] = symbol;
+                self.colors[y][x] = Some("91");
+                x += 1;
+            }
+
+            // Оставляем пробел между словами
+            // Оставляем пробел между словами
+            x += 1;
+        }
+    }
+
+    // ДОБАВЛЕНО: 09.12.26 рисунок надписи внутри стены
+    pub fn write_wall_mark(&mut self, mark: [&str; 7]) {
+        for (y, line) in mark.iter().enumerate() {
+            for (x, symbol) in line.chars().enumerate() {
+                // Не выходим за ширину стены
+                if x >= 16 {
+                    break;
+                }
+
+                self.pixels[y + 3][x + 5] = symbol;
+                self.colors[y + 3][x + 5] = Some("91");
+            }
+        }
+    }
 }
 
 // Вывод кадра на экран

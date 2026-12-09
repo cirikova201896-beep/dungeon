@@ -176,3 +176,39 @@ pub fn door_hint(number: usize) -> &'static str {
         _ => "Надпись невозможно прочитать.",
     }
 }
+
+// ДОБАВЛЕНО: 09.12.26 короткие рисунки надписей на стенах
+pub fn wall_mark(number: usize, x: isize, y: isize) -> Option<[&'static str; 7]> {
+    match (number, x, y) {
+        // Уровень 1 - надпись и следы когтей
+        (1, 4, 3) => Some([
+            " ///",
+            "///    ~",
+            "",
+            "   К Т О  Я ?",
+            "",
+            "        ~    ///",
+            "            ///",
+        ]),
+
+        _ => None,
+    }
+}
+
+// ДОБАВЛЕНО: 09.12.26 чтение надписей по команде P
+pub fn read_wall_hint(number: usize, x: isize, y: isize) {
+    if let Some(hint) = wall_hint(number, x, y) {
+        println!("\n\x1B[91m========== НАДПИСЬ НА СТЕНЕ ==========");
+        println!("\n{}", hint);
+        println!("\n======================================\x1B[0m");
+
+        println!("Нажмите Enter, чтобы продолжить...");
+
+        let mut input = String::new();
+        io::stdin()
+            .read_line(&mut input)
+            .expect("Ошибка ввода");
+    } else {
+        println!("На этой стене нет надписей.");
+    }
+}
