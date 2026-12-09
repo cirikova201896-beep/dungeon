@@ -40,7 +40,9 @@ fn render_view(player: &Player) {
 
         let template = match block {
             Block::Wall => wall::get_wall_template(pos),
-            Block::Door | Block::LockedDoor | Block::LockedExit | Block::Exit => exit::get_door_template(pos),
+            // ИСПРАВЛЕНО: 09.12.26 добавлены двери головоломки
+            Block::Door | Block::LockedDoor | Block::LockedExit
+            |Block::Exit | Block::PuzzleDoor(_) => exit::get_door_template(pos),
 
             // ДОБАВЛЕНО: 08.12.26 сундук прямо перед игроком
             Block::Chest(_) | Block::OpenChest => {
@@ -71,7 +73,7 @@ fn render_view(player: &Player) {
 // ИСПРАВЛЕНО: 28.10.26 вынесено в отдельную функцию, чтобы main был короче
 // ИСПРАВЛЕНО: 07.12.26 убрала накопление строки при выводе карты
 pub fn print_map(player: &Player) {
-    println!("\nКарта подземелья (▒ - не исследовано, * - предмет, + - дверь, / - открытая дверь, ! - запертая дверь, C - сундук, c - пустой сундук, X - выход):");
+    println!("\nКарта подземелья (▒ - не исследовано, * - предмет, + - дверь, / - открытая дверь, ! - запертая дверь, C - сундук, c - пустой сундук, X - выход, 1-4 - двери головоломки):");
 
     // ИСПРАВЛЕНО: 01.12.26 выводим карту текущего уровня с её размерами
     // Строки идут сверху вниз (Y = height - 1 сверху, Y = 0 снизу)
@@ -100,6 +102,7 @@ pub fn print_map(player: &Player) {
                     Block::Exit | Block::LockedExit => print!("\x1B[92mX\x1B[0m "), // ИСПРАВЛЕНО: 09.12.26 оба состояния выхода отмечены зелёным
                     Block::Door => print!("+ "),
                     Block::OpenDoor => print!("/ "),
+                    Block::PuzzleDoor(number) => print!("{} ", number), // ДОБАВЛЕНО: 09.12.26 номера дверей головоломки на карте
 
                     // ДОБАВЛЕНО: 08.12.26 запертая дверь на карте красного цвета
                     Block::LockedDoor => print!("\x1B[91m!\x1B[0m "),
@@ -180,13 +183,21 @@ fn print_door_hint(player: &Player) {
         Block::LockedDoor => println!("На двери висит замок. Вам понадобится ключ."),
 
         Block::OpenDoor => println!("Перед вами открытая дверь. Её можно закрыть командой C."),
+
         // ДОБАВЛЕНО: 09.12.26 подсказки для двух состояний выхода
         Block::LockedExit => println!("Зелёная дверь заперта. Найдите ключ и подсказки, затем нажмите O."),
         Block::Exit => println!("Выход открыт! Идите вперёд (W)."),
 
-        // ДОБАВЛЕНО: 08.12.26 подсказки о сундуках
+        // ДОБАВЛЕНО: 08.12.26 подсказки про сундуки
         Block::Chest(_) => println!("Перед вами старый сундук. Нажмите O, чтобы открыть."),
         Block::OpenChest => println!("Перед вами открытый пустой сундук."),
+
+        // ДОБАВЛЕНО: 09.12.26 надписи на дверях головоломки
+        Block::PuzzleDoor(number) => {
+            println!("\nНа двери выгравирована надпись:");
+            println!("\x1B[95m{}\x1B[0m", puzzle::door_hint(number));
+            println!("Нажмите O, если считаете эту дверь правильной.");
+        }
 
         _ => {}
     }

@@ -127,9 +127,11 @@ const LEVEL_4: [[Block; 19]; 21] = [
     // ДОБАВЛЕНО: 08.12.26 сундук с косточкой
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Chest(Item::Bone), Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 2
-    [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
+    // ДОБАВЛЕНО: 09.12.26 три ложные двери
+    [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::PuzzleDoor(2), Block::Wall, Block::PuzzleDoor(3), Block::Wall, Block::Wall, Block::Wall, Block::PuzzleDoor(4), Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
     // Y = 1 (Выход: x=1)
-    [Block::Wall, Block::LockedExit, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
+    // ДОБАВЛЕНО: 09.12.26 настоящая дверь головоломки
+    [Block::Wall, Block::PuzzleDoor(1), Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];

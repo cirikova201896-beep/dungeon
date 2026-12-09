@@ -140,6 +140,7 @@ impl Player {
             Block::Door => return Step::ClosedDoor,
             Block::LockedDoor => return Step::LockedDoor,
             Block::LockedExit => return Step::LockedExit, // ДОБАВЛЕНО: 09.12.26 нельзя пройти через запертый выход
+            Block::PuzzleDoor(_) => return Step::ClosedDoor, // ДОБАВЛЕНО: 09.12.26 закрытые двери головоломки не пропускают игрока
             Block::Chest(_) | Block::OpenChest => return Step::Chest,
             _ => {}
         }
@@ -225,7 +226,10 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
     let (x, y) = self.cell_at(1, 0);
 
     // Проверяем, находится ли перед игроком запертый выход
-    if self.block_ahead() != Block::LockedExit {
+    // ИСПРАВЛЕНО: 09.12.26 можно открыть обычный выход или правильную дверь головоломки
+    let block = self.block_ahead();
+    
+    if block != Block::LockedExit && block != Block::PuzzleDoor(1) {
         return false;
     }
 
