@@ -9,7 +9,8 @@ const FRAME_HEIGHT: usize = 14;
 pub struct Frame {
     pixels: [[char; FRAME_WIDTH]; FRAME_HEIGHT],
     // ДОБАВЛЕНО: 18.11.26 какие символы кадра выводить зелёным (дверь выхода)
-    green: [[bool; FRAME_WIDTH]; FRAME_HEIGHT],
+    // ИСПРАВЛЕНО: 09.12.26 каждый символ кадра может иметь свой цвет
+    colors: [[Option<&'static str>; FRAME_WIDTH]; FRAME_HEIGHT],
 }
 
 // ДОБАВЛЕНО: 18.11.26 часть шаблона двери (рамка, ручка, низ), а не стена вокруг неё.
@@ -39,40 +40,47 @@ impl Frame {
 
         Self {
             pixels,
-            green: [[false; FRAME_WIDTH]; FRAME_HEIGHT],
+            colors: [[None; FRAME_WIDTH]; FRAME_HEIGHT],
         }
     }
 
     // шаблон поверх кадра
     // ИСПРАВЛЕНО: 18.11.26 дверь выхода рисуем зелёной
     // ИСПРАВЛЕНО: 07.12.26 цвет задаётся для области двери
+    // ИСПРАВЛЕНО: 09.12.26 поддержка разных цветов
     pub fn overlay(
         &mut self,
         template: &str,
-        green_area: Option<(usize, usize, usize, usize)>,
+        color_area: Option<(usize, usize, usize, usize)>,
+        color: &'static str,
     ) {
         for (y, line) in template.lines().enumerate() {
             if y >= FRAME_HEIGHT {
                 break;
             }
-
             // ИСПРАВЛЕНО: 07.12.26 убрала лишний Vec<char>
             for (x, symbol) in line.chars().enumerate() {
                 if x >= FRAME_WIDTH {
                     break;
                 }
-
+                
                 if symbol != '`' {
                     self.pixels[y][x] = symbol;
 
                     // цвет задаём заново, чтобы ближняя стена закрашивала дальнюю дверь
                     // ИСПРАВЛЕНО: 07.12.26 цвет зависит от типа блока и области двери
-                    self.green[y][x] = match green_area {
+                    // ИСПРАВЛЕНО: 09.12.26 сохраняем код цвета символа
+                    self.colors[y][x] = match color_area {
                         Some((left, right, top, bottom)) => {
-                            x >= left && x <= right
-                                && y >= top && y <= bottom
+                            if x >= left && x <= right
+                            && y >= top && y <= bottom
+                            {
+                                Some(color)
+                            } else {
+                                None
+                            }
                         }
-                        None => false,
+                        None => None,
                     };
                 }
             }
@@ -89,8 +97,9 @@ impl fmt::Display for Frame {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for y in 0..FRAME_HEIGHT {
             for x in 0..FRAME_WIDTH {
-                if self.green[y][x] {
-                    write!(f, "\x1B[92m{}\x1B[0m", self.pixels[y][x])?;
+                // ИСПРАВЛЕНО: 09.12.26 вывод символов с разными цветами
+                if let Some(color) = self.colors[y][x] {
+                    write!(f, "\x1B[{}m{}\x1B[0m", color, self.pixels[y][x])?;
                 } else {
                     write!(f, "{}", self.pixels[y][x])?;
                 }

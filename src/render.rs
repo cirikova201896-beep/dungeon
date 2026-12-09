@@ -57,13 +57,29 @@ fn render_view(player: &Player) {
 
         // дверь выхода зелёная, обычные двери комнат обычного цвета
         // ИСПРАВЛЕНО: 07.12.26 красим только область двери
-        let green_area = if block == Block::Exit || block == Block::LockedExit { // ИСПРАВЛЕНО: 09.12.26 запертый выход тоже зелёный
-            Some(exit::door_area(pos))
-        } else {
-            None
-        };
+        // ИСПРАВЛЕНО: 09.12.26 запертый выход тоже зелёный
+        // ИСПРАВЛЕНО: 09.12.26 разные объекты имеют разные цвета
+        let (color_area, color) = match block {
+            Block::Exit | Block::LockedExit => {
+                (Some(exit::door_area(pos)), "92")
+            }
 
-        frame.overlay(template, green_area);
+            Block::LockedDoor => {
+                (Some(exit::door_area(pos)), "91")
+            }
+            
+            Block::PuzzleDoor(_) => {
+                (Some(exit::door_area(pos)), "95")
+            }
+            
+            Block::Chest(_) | Block::OpenChest => {
+                (Some((7, 18, 8, 12)), "93")
+            }
+            
+            _ => (None, "0"),
+        };
+        
+        frame.overlay(template, color_area, color);
     }
 
     print!("{}", frame);
