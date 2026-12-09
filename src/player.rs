@@ -215,6 +215,11 @@ impl Player {
         }
     }
 
+// ДОБАВЛЕНО: 09.12.26 проверка наличия ключа текущего этажа
+pub fn has_exit_key(&self) -> bool {
+    self.inventory.contains(&Item::ExitKey(self.level.number))
+}
+
 // ДОБАВЛЕНО: 09.12.26 открытие выхода ключом текущего уровня
 pub fn unlock_exit_ahead(&mut self) -> bool {
     let (x, y) = self.cell_at(1, 0);

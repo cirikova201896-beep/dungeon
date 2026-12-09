@@ -2,7 +2,7 @@ use crate::block::Block;
 use crate::player::Player;
 use crate::frame::Frame;
 use crate::exit::Position;
-use crate::{exit, wall, chest};
+use crate::{exit, wall, chest, puzzle};
 use crate::item::Item;
 
 // ИЗМЕНЕНО: 07.12.26 вынесла отрисовку подземелья в отдельный файл
@@ -146,6 +146,22 @@ pub fn show(player: &Player) {
         println!("Вы нашли: {}. Нажмите E, чтобы подобрать.", item);
     }
     print_door_hint(player);
+    // ДОБАВЛЕНО: 09.12.26 показываем надписи на стенах
+    print_wall_hint(player);
+}
+
+// ДОБАВЛЕНО: 09.12.26 надписи на стенах перед игроком
+fn print_wall_hint(player: &Player) {
+    // Координаты клетки прямо перед игроком
+    let (x, y) = player.cell_at(1, 0);
+
+    // Надписи могут находиться только на стенах
+    if player.block_at(x, y) == Block::Wall {
+        if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
+            println!("\nНа стене выцарапана странная надпись:");
+            println!("\x1B[91m{}\x1B[0m", hint);
+        }
+    }
 }
 
 // ДОБАВЛЕНО: 18.11.26 подсказки про двери, которые игрок нашёл рядом с собой
@@ -165,7 +181,7 @@ fn print_door_hint(player: &Player) {
 
         Block::OpenDoor => println!("Перед вами открытая дверь. Её можно закрыть командой C."),
         // ДОБАВЛЕНО: 09.12.26 подсказки для двух состояний выхода
-        Block::LockedExit => println!("Зелёная дверь заперта. Найдите ключ и нажмите O."),
+        Block::LockedExit => println!("Зелёная дверь заперта. Найдите ключ и подсказки, затем нажмите O."),
         Block::Exit => println!("Выход открыт! Идите вперёд (W)."),
 
         // ДОБАВЛЕНО: 08.12.26 подсказки о сундуках

@@ -7,6 +7,7 @@ mod frame;
 mod render;
 mod item; // ДОБАВЛЕНО: 08.12.26 предметы подземелья
 mod chest; // ДОБАВЛЕНО: 08.12.26 шаблоны сундуков
+mod puzzle; // ДОБАВЛЕНО: 09.12.26 головоломки подземелья
 
 use std::io;
 use block::Block;
@@ -109,11 +110,17 @@ fn main() {
                     Block::OpenDoor => println!("Дверь уже открыта."),
 
                     // ДОБАВЛЕНО: 09.12.26 открытие выхода специальным ключом
+                    // ИСПРАВЛЕНО: 09.12.26 теперь нужно решить головоломку
                     Block::LockedExit => {
-                        if player.unlock_exit_ahead() {
-                            println!("Вы открыли дверь выхода!");
-                        } else {
+                        if !player.has_exit_key() {
                             println!("Выход заперт. Найдите ключ этого этажа.");
+                        } else if puzzle::solve(player.level.number) {
+                            if player.unlock_exit_ahead() {
+                                println!("Вы открыли дверь выхода!");
+                            }
+                        } else {
+                            println!("Неверный ответ. Дверь остаётся запертой.");
+                            println!("Из-за двери послышался странный шорох...");
                         }
                     }
                     Block::Exit => println!("Выход уже открыт."),
