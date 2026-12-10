@@ -25,6 +25,44 @@ const VIEW: [(Position, isize, isize); 13] = [
     (Position::M, 0,  1),
 ];
 
+// ДОБАВЛЕНО: 10.12.26 размер надписи зависит от позиции стены
+fn render_wall_mark(frame: &mut Frame, pos: Position, mark: [&str; 7]) {
+    match pos {
+        // Стена непосредственно перед игроком
+        Position::K => {
+            frame.write_wall_mark(mark);
+        }
+
+        // Стена на расстоянии двух клеток
+        Position::H => {
+            frame.write_mark_at(11, 6, "///", "91");
+            frame.write_mark_at(12, 7, "?", "91");
+        }
+
+        // Стена на расстоянии трёх клеток
+        Position::E => {
+            frame.write_mark_at(12, 6, "?", "31");
+        }
+
+        // Стены слева
+        Position::L | Position::I => {
+            frame.write_mark_at(1, 5, "///", "91");
+            frame.write_mark_at(1, 6, "//", "91");
+            frame.write_mark_at(2, 8, "~", "91");
+        }
+
+        // Стены справа
+        Position::M | Position::J => {
+            frame.write_mark_at(22, 5, "///", "91");
+            frame.write_mark_at(23, 6, "//", "91");
+            frame.write_mark_at(23, 8, "~", "91");
+        }
+
+        // Остальные позиции пока без надписей
+        _ => {}
+    }
+}
+
 // пункт 12: то, что игрок видит перед собой.
 fn render_view(player: &Player) {
     let mut frame = Frame::new();
@@ -80,17 +118,22 @@ fn render_view(player: &Player) {
         };
         
         frame.overlay(template, color_area, color);
-    }
 
-    // ДОБАВЛЕНО: 09.12.26 надписи непосредственно на стенах
-    // ИСПРАВЛЕНО: 09.12.26 отдельный рисунок надписи
-    if player.block_ahead() == Block::Wall {
-        let (x, y) = player.cell_at(1, 0);
-        
-        if let Some(mark) = puzzle::wall_mark(player.level.number, x, y) {
-            frame.write_wall_mark(mark);
-        } else if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
-            frame.write_wall_hint(hint);
+        // ДОБАВЛЕНО: 09.12.26 надписи непосредственно на стенах
+        // ИСПРАВЛЕНО: 09.12.26 отдельный рисунок надписи
+        // ИСПРАВЛЕНО: 10.12.26 надписи рисуются вместе со стенами
+        if block == Block::Wall {
+            if let Some(mark) = puzzle::wall_mark(
+                player.level.number, block_x, block_y,
+            ) {
+                render_wall_mark(&mut frame, pos, mark);
+            } else if pos == Position::K {
+                if let Some(hint) = puzzle::wall_hint(
+                    player.level.number, block_x, block_y,
+                ) {
+                    frame.write_wall_hint(hint);
+                }
+            }
         }
     }
 
@@ -183,6 +226,7 @@ pub fn show(player: &Player) {
 
 // ДОБАВЛЕНО: 09.12.26 надписи на стенах перед игроком
 // ИСПРАВЛЕНО: 09.12.26 чтение оформленных надписей по команде P
+// ИСПРАВЛЕНО: 10.12.26 подсказки о надписях сбоку
 fn print_wall_hint(player: &Player) {
     // Координаты клетки прямо перед игроком
     let (x, y) = player.cell_at(1, 0);
@@ -197,6 +241,26 @@ fn print_wall_hint(player: &Player) {
                 println!("\nНа стене выцарапана странная надпись:");
                 println!("\x1B[91m{}\x1B[0m", hint);
             }
+        }
+    }
+
+    // Проверяем стену слева от игрока
+    let (left_x, left_y) = player.cell_at(0, -1);
+
+    if player.block_at(left_x, left_y) == Block::Wall {
+        if puzzle::wall_mark(player.level.number, left_x, left_y).is_some() {
+            println!("\x1B[91mСлева виднеются странные красные символы.\x1B[0m");
+            println!("Повернитесь налево (L).");
+        }
+    }
+
+    // Проверяем стену справа от игрока
+    let (right_x, right_y) = player.cell_at(0, 1);
+
+    if player.block_at(right_x, right_y) == Block::Wall {
+        if puzzle::wall_mark(player.level.number, right_x, right_y).is_some() {
+            println!("\x1B[91mСправа виднеются странные красные символы.\x1B[0m");
+            println!("Повернитесь направо (R).");
         }
     }
 }

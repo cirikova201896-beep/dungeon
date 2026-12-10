@@ -126,6 +126,31 @@ impl Frame {
         }
     }
 
+    // ДОБАВЛЕНО: 10.12.26 рисование символов в выбранном месте кадра
+    pub fn write_mark_at(
+        &mut self,
+        x: usize,
+        y: usize,
+        mark: &str,
+        color: &'static str,
+    ) {
+        // Не рисуем поверх верхней и нижней границ кадра
+        if y == 0 || y >= FRAME_HEIGHT - 1 {
+            return;
+        }
+
+        for (index, symbol) in mark.chars().enumerate() {
+            let column = x + index;
+
+            // Не рисуем поверх боковых границ кадра
+            if column == 0 || column >= FRAME_WIDTH - 1 {
+                break;
+            }
+            self.pixels[y][column] = symbol;
+            self.colors[y][column] = Some(color);
+        }
+    }
+
     // ДОБАВЛЕНО: 09.12.26 рисунок надписи внутри стены
     pub fn write_wall_mark(&mut self, mark: [&str; 7]) {
         for (y, line) in mark.iter().enumerate() {
