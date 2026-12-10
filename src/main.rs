@@ -8,7 +8,7 @@ mod render;
 mod item; // ДОБАВЛЕНО: 08.12.26 предметы подземелья
 mod chest; // ДОБАВЛЕНО: 08.12.26 шаблоны сундуков
 mod puzzle; // ДОБАВЛЕНО: 09.12.26 головоломки подземелья
-
+mod item_view; // ДОБАВЛЕНО: 10.12.26 рисунки предметов
 use std::io;
 use block::Block;
 use player::{Player, Step};

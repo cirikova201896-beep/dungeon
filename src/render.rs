@@ -2,7 +2,7 @@ use crate::block::Block;
 use crate::player::Player;
 use crate::frame::Frame;
 use crate::exit::Position;
-use crate::{exit, wall, chest, puzzle};
+use crate::{exit, wall, chest, puzzle, item_view};
 use crate::item::Item;
 
 // ИЗМЕНЕНО: 07.12.26 вынесла отрисовку подземелья в отдельный файл
@@ -63,6 +63,21 @@ fn render_wall_mark(frame: &mut Frame, pos: Position, mark: [&str; 7]) {
     }
 }
 
+// ДОБАВЛЕНО: 10.12.26 проверка видимости предмета впереди
+fn item_path_clear(player: &Player, distance: isize) -> bool {
+    // Проверяем клетки между игроком и предметом
+    for forward in 1..distance {
+        let (x, y) = player.cell_at(forward, 0);
+
+        match player.block_at(x, y) {
+            Block::Floor | Block::OpenDoor => {}
+            _ => return false,
+        }
+    }
+
+    true
+}
+
 // пункт 12: то, что игрок видит перед собой.
 fn render_view(player: &Player) {
     let mut frame = Frame::new();
@@ -90,7 +105,48 @@ fn render_view(player: &Player) {
                 chest::get_chest_template(block == Block::OpenChest)
             }
 
-            Block::Floor | Block::OpenDoor => continue,
+            // ДОБАВЛЕНО: 10.12.26 отображение предметов на полу
+            Block::Floor | Block::OpenDoor => {
+                if let Some(item) = player.level.item_at(
+                    block_x as usize,
+                    block_y as usize,
+                ) {
+                    match pos {
+                        // Предмет непосредственно впереди
+                        Position::K => {
+                            item_view::draw(&mut frame, item, 1, 12, 12);
+                        }
+
+                        // Предмет на расстоянии двух клеток
+                        Position::H => {
+                            if item_path_clear(player, 2) {
+                                item_view::draw(&mut frame, item, 2, 12, 10);
+                            }
+                        }
+
+                        // Предмет на расстоянии трёх клеток
+                         Position::E => {
+                            if item_path_clear(player, 3) {
+                                item_view::draw(&mut frame, item, 3, 12, 8);
+                            }
+                        }
+
+                        // Предмет в соседней клетке слева
+                         Position::L => {
+                            item_view::draw(&mut frame, item, 2, 3, 12);
+                        }
+                        
+                        // Предмет в соседней клетке справа
+                        Position::M => {
+                            item_view::draw(&mut frame, item, 2, 22, 12);
+                        }
+                        
+                        _ => {}
+                    }
+                }
+                
+                continue;
+            }
         };
 
         // дверь выхода зелёная, обычные двери комнат обычного цвета
@@ -135,6 +191,11 @@ fn render_view(player: &Player) {
                 }
             }
         }
+    }
+
+    // ДОБАВЛЕНО: 10.12.26 предмет в текущей клетке игрока
+    if let Some(item) = player.level.item_at(player.x, player.y) {
+        item_view::draw(&mut frame, item, 0, 12, 12);
     }
 
     print!("{}", frame);
