@@ -9,8 +9,8 @@ const FRAME_HEIGHT: usize = 14;
 pub struct Frame {
     pixels: [[char; FRAME_WIDTH]; FRAME_HEIGHT],
     // ДОБАВЛЕНО: 18.11.26 какие символы кадра выводить зелёным (дверь выхода)
-    // ИСПРАВЛЕНО: 09.12.26 каждый символ кадра может иметь свой цвет
-    colors: [[Option<&'static str>; FRAME_WIDTH]; FRAME_HEIGHT],
+        colors: [[Option<&'static str>; FRAME_WIDTH]; FRAME_HEIGHT],// ИСПРАВЛЕНО: 09.12.26 каждый символ кадра может иметь свой цвет
+        panel: Vec<String>,// ДОБАВЛЕНО: 10.12.26 боковая панель игрового интерфейса
 }
 
 // ДОБАВЛЕНО: 18.11.26 часть шаблона двери (рамка, ручка, низ), а не стена вокруг неё.
@@ -41,7 +41,13 @@ impl Frame {
         Self {
             pixels,
             colors: [[None; FRAME_WIDTH]; FRAME_HEIGHT],
+            panel: Vec::new(),
         }
+    }
+
+    // ДОБАВЛЕНО: 10.12.26 установка боковой панели
+    pub fn set_panel(&mut self, panel: Vec<String>) {
+        self.panel = panel;
     }
 
     // шаблон поверх кадра
@@ -183,6 +189,12 @@ impl fmt::Display for Frame {
                     write!(f, "{}", self.pixels[y][x])?;
                 }
             }
+
+            // ДОБАВЛЕНО: 10.12.26 вывод панели справа от кадра
+            if let Some(line) = self.panel.get(y) {
+                write!(f, "    {}", line)?;
+            }
+
             writeln!(f)?;
         }
         Ok(())

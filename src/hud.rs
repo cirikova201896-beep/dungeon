@@ -1,0 +1,124 @@
+use crate::block::Block;
+use crate::player::Player;
+use crate::item_view;
+
+// ДОБАВЛЕНО: 10.12.26 размеры боковой панели
+const MAP_SIZE: usize = 7;
+const PANEL_WIDTH: usize = 46;
+
+// ДОБАВЛЕНО: 10.12.26 символ клетки на мини-карте
+fn map_symbol(player: &Player, x: usize, y: usize) -> char {
+    // Клетки за пределами карты
+    if x >= player.level.width || y >= player.level.height {
+        return ' ';
+    }
+
+    // Положение и направление игрока
+    if x == player.x && y == player.y {
+        return player.symbol();
+    }
+
+    // Неисследованные клетки остаются скрытыми
+    if !player.seen[y][x] {
+        return '▒';
+    }
+
+    // Предметы на полу
+    if player.level.item_at(x, y).is_some() {
+        return '*';
+    }
+
+    match player.block_at(x as isize, y as isize) {
+        Block::Wall => '#',
+        Block::Floor => '.',
+        Block::Exit | Block::LockedExit => 'X',
+        Block::Door => '+',
+        Block::OpenDoor => '/',
+        Block::LockedDoor => '!',
+        Block::Chest(_) => 'C',
+        Block::OpenChest => 'c',
+
+        Block::PuzzleDoor(number) => match number {
+            1 => '1',
+            2 => '2',
+            3 => '3',
+            4 => '4',
+            _ => '?',
+        },
+    }
+}
+
+// ДОБАВЛЕНО: 10.12.26 создание боковой панели
+pub fn build_panel(player: &Player) -> Vec<String> {
+    let mut panel = Vec::new();
+
+    let border = "═".repeat(PANEL_WIDTH);
+
+    panel.push(format!("╔{}╗", border));
+
+    // Здесь позже будут отображаться сердечки
+    panel.push(format!(
+        "║ {:<44} ║",
+        "ЗДОРОВЬЕ: пока не добавлено"
+    ));
+
+    panel.push(format!("╠{}╣", border));
+
+    panel.push(format!(
+        "║ {:<15} │ {:<26} ║",
+        "МИНИ-КАРТА",
+        "ИНВЕНТАРЬ"
+    ));
+
+    // Начальные координаты участка мини-карты
+    let left = player.x.saturating_sub(3)
+        .min(player.level.width.saturating_sub(MAP_SIZE));
+
+    let bottom = player.y.saturating_sub(3)
+        .min(player.level.height.saturating_sub(MAP_SIZE));
+
+    let inventory = player.inventory();
+
+    for row in 0..MAP_SIZE {
+        let y = bottom + MAP_SIZE - 1 - row;
+
+        let mut map_row = String::new();
+
+        // Создаём одну строку мини-карты
+        for col in 0..MAP_SIZE {
+            let x = left + col;
+
+            map_row.push(map_symbol(player, x, y));
+            map_row.push(' ');
+        }
+
+        // Предмет инвентаря в этой строке
+        let mut item_text = String::new();
+        let mut color = "0";
+
+        if row == 6 && inventory.len() > MAP_SIZE {
+            item_text = format!("+ ещё {}", inventory.len() - 6);
+        } else if let Some(item) = inventory.get(row) {
+            item_text = format!("{}. {}", row + 1, item);
+            color = item_view::item_color(*item);
+        } else if row == 0 && inventory.is_empty() {
+            item_text = String::from("[ Пусто ]");
+        }
+
+        panel.push(format!(
+            "║ {:<15} │ \x1B[{}m{:<26}\x1B[0m ║",
+            map_row, color, item_text
+        ));
+    }
+
+    panel.push(format!("╠{}╣", border));
+
+    panel.push(format!(
+        "║ {:<44} ║",
+        "M - карта | I - инвентарь"
+    ));
+
+    panel.push(format!("╚{}╝", border));
+
+    panel
+}

@@ -97,7 +97,7 @@ fn get_picture(item: Item, distance: usize) -> [&'static str; 4] {
 }
 
 // ДОБАВЛЕНО: 10.12.26 цвет зависит от типа предмета
-fn item_color(item: Item) -> &'static str {
+pub fn item_color(item: Item) -> &'static str {
     match item {
         Item::Key => "93",
         Item::ExitKey(_) => "92",

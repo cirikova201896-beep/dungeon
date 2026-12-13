@@ -4,6 +4,7 @@ use crate::frame::Frame;
 use crate::exit::Position;
 use crate::{exit, wall, chest, puzzle, item_view};
 use crate::item::Item;
+use crate::hud;
 
 // ИЗМЕНЕНО: 07.12.26 вынесла отрисовку подземелья в отдельный файл
 // ЗАМЕЧАНИЕ 6: "Надо выводить не больше 13." ИСПРАВЛЕНО: 14.10.26
@@ -82,6 +83,15 @@ fn item_path_clear(player: &Player, distance: isize) -> bool {
 fn render_view(player: &Player) {
     let mut frame = Frame::new();
 
+    // ДОБАВЛЕНО: 10.12.26 распределение предметов по глубине кадра
+    let item_here = player.level.item_at(player.x, player.y);
+
+    let (near_size, near_bottom, middle_bottom, far_bottom) = match item_here {
+        Some(Item::Key) | Some(Item::ExitKey(_)) => (2, 9, 8, 7),
+        Some(_) => (2, 8, 7, 6),
+        None => (1, 12, 9, 8),
+    };
+
     for (pos, forward, side) in VIEW {
         let (block_x, block_y) = player.cell_at(forward, side);
 
@@ -114,22 +124,22 @@ fn render_view(player: &Player) {
                     match pos {
                         // Предмет непосредственно впереди
                         Position::K => {
-                            item_view::draw(&mut frame, item, 1, 12, 12);
+                            item_view::draw(&mut frame, item, near_size, 12, near_bottom);
                         }
-
+                        
                         // Предмет на расстоянии двух клеток
                         Position::H => {
                             if item_path_clear(player, 2) {
-                                item_view::draw(&mut frame, item, 2, 12, 10);
+                                item_view::draw(&mut frame, item, 2, 12, middle_bottom);
                             }
                         }
 
-                        // Предмет на расстоянии трёх клеток
-                         Position::E => {
-                            if item_path_clear(player, 3) {
-                                item_view::draw(&mut frame, item, 3, 12, 8);
-                            }
-                        }
+// Предмет на расстоянии трёх клеток
+Position::E => {
+    if item_path_clear(player, 3) {
+        item_view::draw(&mut frame, item, 3, 12, far_bottom);
+    }
+}
 
                         // Предмет в соседней клетке слева
                          Position::L => {
@@ -197,6 +207,9 @@ fn render_view(player: &Player) {
     if let Some(item) = player.level.item_at(player.x, player.y) {
         item_view::draw(&mut frame, item, 0, 12, 12);
     }
+
+    // ДОБАВЛЕНО: 10.12.26 боковая панель игрового интерфейса
+    frame.set_panel(hud::build_panel(player));
 
     print!("{}", frame);
 }
@@ -274,7 +287,7 @@ pub fn show(player: &Player) {
     render_view(player);
     
     // ДОБАВЛЕНО: 08.12.26 инвентарь виден после каждого хода
-    show_inventory(player);
+    // ИСПРАВЛЕНО: 10.12.26 инвентарь перенесён в боковую панель
 
     // ДОБАВЛЕНО: 08.12.26 подсказка о предмете в текущей клетке
     if let Some(item) = player.level.item_at(player.x, player.y) {
@@ -377,17 +390,3 @@ pub fn print_inventory(player: &Player) {
     println!("===============================");
 }
 
-// ДОБАВЛЕНО: 08.12.26 краткий инвентарь под кадром подземелья
-fn show_inventory(player: &Player) {
-    print!("Инвентарь: ");
-
-    if player.inventory().is_empty() {
-        print!("[ Пусто ]");
-    } else {
-        for item in player.inventory() {
-            print!("[ {} ] ", item);
-        }
-    }
-
-    println!();
-}
