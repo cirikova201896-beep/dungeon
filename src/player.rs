@@ -34,8 +34,6 @@ impl fmt::Display for Direction {
 pub enum Step {
     MovedForward,
     MovedBackward,
-    MovedLeft,
-    MovedRight,
     Wall,
     ClosedDoor,
     LockedDoor, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в запертую дверь
@@ -159,15 +157,9 @@ impl Player {
     pub fn move_backward(&mut self) -> Step {
         self.step(-1, 0, Step::MovedBackward)
     }
-    // Движение влево
-    pub fn move_left(&mut self) -> Step {
-        self.step(0, -1, Step::MovedLeft)
-    }
-    // Движение вправо
-    pub fn move_right(&mut self) -> Step {
-        self.step(0, 1, Step::MovedRight)
-    }
-    
+
+    // УБРАНО: 13.12.26 методы движения влево и вправо и теперь A и D отвечают за повороты
+
     // ДОБАВЛЕНО: 18.11.26 блок с учётом открытых дверей
     // ИСПРАВЛЕНО: 07.12.26 состояние двери берём сразу из карты
     pub fn block_at(&self, x: isize, y: isize) -> Block {

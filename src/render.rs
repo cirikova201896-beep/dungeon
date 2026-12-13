@@ -324,7 +324,7 @@ fn print_wall_hint(player: &Player) {
     if player.block_at(left_x, left_y) == Block::Wall {
         if puzzle::wall_mark(player.level.number, left_x, left_y).is_some() {
             println!("\x1B[91mСлева виднеются странные красные символы.\x1B[0m");
-            println!("Повернитесь налево (L).");
+            println!("Повернитесь налево (A).");
         }
     }
 
@@ -334,7 +334,7 @@ fn print_wall_hint(player: &Player) {
     if player.block_at(right_x, right_y) == Block::Wall {
         if puzzle::wall_mark(player.level.number, right_x, right_y).is_some() {
             println!("\x1B[91mСправа виднеются странные красные символы.\x1B[0m");
-            println!("Повернитесь направо (R).");
+            println!("Повернитесь направо (D).");
         }
     }
 }

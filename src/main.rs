@@ -24,7 +24,8 @@ fn main() {
     let mut player = Player::new(first_level);
 
     println!("Найдите зелёную дверь выхода (X) и ключ от неё!");
-    println!("Команды: W - вперёд, S - назад, A - влево, D - вправо | R - повернуть направо, L - налево ");
+    // ИСПРАВЛЕНО: 13.12.26 управление по замечанию преподавателя
+    println!("Команды: W - вперёд, S - назад, A - повернуть налево, D - повернуть направо");
     println!("Команды: O - открыть дверь или сундук, C - закрыть дверь");
    // ИСПРАВЛЕНО: 13.12.26 убрала команду Q по замечанию преподавателя
    println!("Команды:  M - карта | I - инвентарь | E - подобрать предмет | P - прочитать надпись");
@@ -60,17 +61,18 @@ fn main() {
             // ИСПРАВЛЕНО: 07.12.26 добавлены отдельные методы движения
             "W" | "w" => Some(player.move_forward()),
             "S" | "s" => Some(player.move_backward()),
-            "A" | "a" => Some(player.move_left()),
-            "D" | "d" => Some(player.move_right()),
             
-            "R" | "r" => {
-                player.turn_right();
-                println!("Вы повернули направо!");
-                None
-            }
-            "L" | "l" => {
+            // ОТ ПРЕПОДА: вместо R и L использовать A и D для поворотов
+            // ИСПРАВЛЕНО: 13.12.26 убрала движение боком
+            "A" | "a" => {
                 player.turn_left();
                 println!("Вы повернули налево!");
+                None
+            }
+            
+            "D" | "d" => {
+                player.turn_right();
+                println!("Вы повернули направо!");
                 None
             }
             
@@ -205,8 +207,6 @@ fn main() {
             match result {
                 Step::MovedForward => println!("Вы идёте вперёд!"),
                 Step::MovedBackward => println!("Вы идёте назад!"),
-                Step::MovedLeft => println!("Вы идёте влево!"),
-                Step::MovedRight => println!("Вы идёте вправо!"),
                 Step::Wall => println!("Стена! Дальше нельзя"),
                 Step::ClosedDoor => println!("Дверь закрыта! Откройте её командой O."),
                 Step::LockedDoor => println!("Дверь заперта! Вам нужен ключ."),
