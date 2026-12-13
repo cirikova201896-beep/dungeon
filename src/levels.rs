@@ -246,24 +246,24 @@ impl Level {
             items: match number {
                 1 => vec![
                 (3, 4, Item::Key),
-                (5, 1, Item::Note),
+                (5, 1, Item::Note(1)),
                 (4, 1, Item::ExitKey(1)),
                 ],
                 2 => vec![
-                (1, 1, Item::Note),
+                (1, 1, Item::Note(2)),
                 (9, 7, Item::Bone),
                 (7, 9, Item::ExitKey(2)),
                 ],
                 3 => vec![
-                (9, 9, Item::Note),
+                (9, 9, Item::Note(3)),
             (7, 3, Item::ExitKey(3)),
             ],
             4 => vec![
-            (16, 17, Item::Note),
+            (16, 17, Item::Note(4)),
             (4, 15, Item::ExitKey(4)),
             ],
             5 => vec![
-            (19, 7, Item::Note),
+            (19, 7, Item::Note(5)),
             (3, 5, Item::Bone),
             (8, 3, Item::ExitKey(5)),
             ],

@@ -7,7 +7,7 @@ pub enum Item {
     ExitKey(usize),// ДОБАВЛЕНО: 09.12.26 ключ выхода с номером уровня
     Bandage, // Бинт для восстановления здоровья
     Bone,    // Косточка для собаки
-    Note,    // Записка с подсказкой
+    Note(usize), // ИСПРАВЛЕНО: 13.12.26 записка с номером этажа
 }
 
 // ДОБАВЛЕНО: 08.12.26 названия предметов для вывода в инвентаре
@@ -18,7 +18,7 @@ impl fmt::Display for Item {
             Item::ExitKey(number) => return write!(f, "Ключ выхода (этаж {})", number),
             Item::Bandage => "Бинт",
             Item::Bone => "Косточка",
-            Item::Note => "Записка",
+            Item::Note(number) => return write!(f, "Записка № {}", number),
         };
         write!(f, "{}", name)
     }

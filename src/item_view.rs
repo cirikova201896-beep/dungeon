@@ -77,7 +77,7 @@ fn get_picture(item: Item, distance: usize) -> [&'static str; 4] {
         },
 
         // Старая записка
-        Item::Note => match distance {
+        Item::Note(_) => match distance {
             0 => [
                 "   _________",
                 "  ╱ ────── ╱",
@@ -103,7 +103,7 @@ pub fn item_color(item: Item) -> &'static str {
         Item::ExitKey(_) => "92",
         Item::Bone => "37",
         Item::Bandage => "97",
-        Item::Note => "33",
+        Item::Note(_) => "33",
     }
 }
 
