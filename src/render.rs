@@ -209,9 +209,16 @@ Position::E => {
     }
 
     // ДОБАВЛЕНО: 14.12.26 отображение монстра перед игроком
-    let (x, y) = player.cell_at(1, 0);
-    if player.level.monster_index(x, y).is_some() {
-        crate::monster::draw_shadow(&mut frame);
+    // ИСПРАВЛЕНО: 14.12.26 отображение монстров на разных расстояниях
+    for distance in 1..=3 {
+        let (x, y) = player.cell_at(distance, 0);
+        if !item_path_clear(player, distance) {
+            break;
+        }
+        if player.level.monster_index(x, y).is_some() {
+            crate::monster::draw_shadow(&mut frame, distance);
+            break;
+        }
     }
 
     // ДОБАВЛЕНО: 14.12.26 отображение оружия от первого лица
@@ -229,7 +236,7 @@ Position::E => {
 // ИСПРАВЛЕНО: 28.10.26 вынесено в отдельную функцию, чтобы main был короче
 // ИСПРАВЛЕНО: 07.12.26 убрала накопление строки при выводе карты
 pub fn print_map(player: &Player) {
-    println!("\nКарта подземелья (▒ - не исследовано, * - предмет, + - дверь, / - открытая дверь, ! - запертая дверь, C - сундук, c - пустой сундук, X - выход, 1-4 - двери головоломки):");
+    println!("\nКарта подземелья (▒ - не исследовано, * - предмет, + - дверь, / - открытая дверь, ! - запертая дверь, C - сундук, c - пустой сундук, X - выход, M - монстр, 1-4 - двери головоломки:");
 
     // ИСПРАВЛЕНО: 01.12.26 выводим карту текущего уровня с её размерами
     // Строки идут сверху вниз (Y = height - 1 сверху, Y = 0 снизу)
@@ -243,6 +250,9 @@ pub fn print_map(player: &Player) {
 
             // ДОБАВЛЕНО: 08.12.26 предметы в исследованных клетках
             // ИСПРАВЛЕНО: 09.12.26 ключ выхода отмечен зелёным
+            // ДОБАВЛЕНО: 14.12.26 живые монстры на полной карте
+            } else if player.level.monster_index(col as isize, row as isize).is_some() {
+                print!("\x1B[91mM\x1B[0m ");
             } else if let Some(item) = player.level.item_at(col, row) {
                 match item {
                     Item::ExitKey(_) => print!("\x1B[92m*\x1B[0m "),

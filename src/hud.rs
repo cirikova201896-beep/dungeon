@@ -23,6 +23,11 @@ fn map_symbol(player: &Player, x: usize, y: usize) -> char {
         return '▒';
     }
 
+    // ДОБАВЛЕНО: 14.12.26 живые монстры на мини-карте
+    if player.level.monster_index(x as isize, y as isize).is_some() {
+        return 'M';
+    }
+
     // Предметы на полу
     if player.level.item_at(x, y).is_some() {
         return '*';
@@ -141,11 +146,11 @@ pub fn build_panel(player: &Player) -> Vec<String> {
     format!("║ \x1B[93m{:^22}\x1B[0m ║", "УПРАВЛЕНИЕ"),
     ];
     
+    // ИСПРАВЛЕНО: 14.12.26 добавлена команда атаки
     for (key, action) in [
         ("W/Ц", "Вперёд"),
         ("S/Ы", "Назад"),
-        ("A/Ф", "Поворот налево"),
-        ("D/В", "Поворот направо"),
+        ("A/Ф D/В", "Повороты"),
         ("O/Щ", "Открыть"),
         ("C/С", "Закрыть"),
         ("E/У", "Подобрать"),
@@ -153,15 +158,21 @@ pub fn build_panel(player: &Player) -> Vec<String> {
         ("M/Ь", "Карта"),
         ("U/Г", "Использовать"),
         ("H/Р", "Достать/убрать"),
+        ("F/А", "Атаковать"),
         ] {
-            controls.push(format!(
-                "║ \x1B[93m{:<3}\x1B[0m - {:<16} ║",
-                key, action
-            ));
+            if key == "A/Ф D/В" {
+                controls.push(format!(
+                    "║ \x1B[93m{:<7}\x1B[0m - {:<12} ║",
+                    key, action
+                ));
+            } else {
+                controls.push(format!(
+                    "║ \x1B[93m{:<3}\x1B[0m - {:<16} ║",
+                    key, action
+                ));
+            }
         }
-        
         controls.push(format!("╚{}╝", controls_border));
-        
         // Соединяем строки двух панелей
         for (line, control) in panel.iter_mut().zip(controls.iter()) {
             line.push_str("    ");
