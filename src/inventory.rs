@@ -46,6 +46,13 @@ println!("Введите номер предмета, который хотит�
             }
         }
 
+        // ДОБАВЛЕНО: 14.12.26 выбор оружия из инвентаря
+        Some(item) if matches!(item, Item::WoodenSword | Item::IronSword | Item::CursedSword) => {
+            let weapon = *item;
+            player.equip_weapon(weapon);
+            println!("\x1B[92mВы экипировали: {}!\x1B[0m", weapon);
+        }
+
         Some(_) => println!("Этот предмет пока нельзя использовать таким способом."),
         None => println!("Предмета с таким номером нет."),
     }

@@ -121,7 +121,16 @@ pub fn build_panel(player: &Player) -> Vec<String> {
     panel.push(format!("╠{}╣", border));
 
     // ИСПРАВЛЕНО: 14.12.26 место для оружия и компаньона
-    panel.push(format!("║ {:<44} ║", ""));
+    // ДОБАВЛЕНО: 14.12.26 отображение экипированного оружия
+    let weapon_text = match player.weapon() {
+        Some(weapon) => format!(
+            "ОРУЖИЕ: {} | Урон: {}",
+            weapon, weapon.damage()
+        ),
+        None => String::from("ОРУЖИЕ: не в руках"),
+    };
+    
+    panel.push(format!("║ {:<44} ║", weapon_text));
     panel.push(format!("╚{}╝", border));
 
     // ДОБАВЛЕНО: 14.12.26 отдельная рамка управления
@@ -130,7 +139,6 @@ pub fn build_panel(player: &Player) -> Vec<String> {
     let mut controls = vec![
     format!("╔{}╗", controls_border),
     format!("║ \x1B[93m{:^22}\x1B[0m ║", "УПРАВЛЕНИЕ"),
-    format!("╠{}╣", controls_border),
     ];
     
     for (key, action) in [
@@ -144,6 +152,7 @@ pub fn build_panel(player: &Player) -> Vec<String> {
         ("P/З", "Читать"),
         ("M/Ь", "Карта"),
         ("U/Г", "Использовать"),
+        ("H/Р", "Достать/убрать"),
         ] {
             controls.push(format!(
                 "║ \x1B[93m{:<3}\x1B[0m - {:<16} ║",

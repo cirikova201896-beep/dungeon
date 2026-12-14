@@ -78,6 +78,26 @@ fn get_picture(item: Item, distance: usize) -> [&'static str; 4] {
             _ => ["", "", "", " ✚"],
         },
 
+        // ИСПРАВЛЕНО: 14.12.26 удлинённые рисунки мечей
+        Item::WoodenSword | Item::IronSword | Item::CursedSword => match distance {
+            0 => [
+            "",
+            "  ╷╭──────────────╮",
+            "●═╪╡━━━━━━━━━━━━━━━>",
+            "  ╵╰──────────────╯",
+        ],
+        
+        1 => [
+            "",
+            "  ╷╭───────────╮",
+            "●═╪╡━━━━━━━━━━━━>",
+            "  ╵╰───────────╯",
+        ],
+
+        2 => ["", "", "", "═╪━━>"],
+        _ => ["", "", "", "╪━>"],
+    },
+
         // Старая записка
         Item::Note(_) => match distance {
             0 => [
@@ -105,6 +125,9 @@ pub fn item_color(item: Item) -> &'static str {
         Item::ExitKey(_) => "92",
         Item::Bone => "37",
         Item::Medkit => "97",
+        Item::WoodenSword => "33",
+        Item::IronSword => "97",
+        Item::CursedSword => "95",
         Item::Note(_) => "33",
     }
 }
@@ -121,12 +144,18 @@ pub fn draw(
     let color = item_color(item);
 
     // Ширина рисунка зависит от расстояния
-    let width = match distance {
+    let mut width = match distance {
         0 => 13,
         1 => 9,
         2 => 5,
         _ => 3,
     };
+    // ДОБАВЛЕНО: 14.12.26 мечи длиннее остальных предметов
+    if matches!(item, Item::WoodenSword | Item::IronSword | Item::CursedSword)
+    && distance <= 1
+    {
+        width += 6 + 2 * distance;
+    }
 
     // Определяем начало рисунка
     let x = center - width / 2;
@@ -147,5 +176,25 @@ pub fn draw(
         };
 
         frame.write_mark_at(x + cross_x, y + cross_y, "✚", "91");
+    }
+}
+
+// ДОБАВЛЕНО: 14.12.26 меч в руках игрока
+pub fn draw_held_weapon(frame: &mut Frame, weapon: Item) {
+    let color = item_color(weapon);
+
+    let picture = [
+        (23, "╱╲"),
+        (22, "╱ ╱"),
+        (21, "╱ ╱"),
+        (20, "╱ ╱"),
+        (19, "╱ ╱"),
+        (18, "╲╱ ╱"),
+        (19, "╳╱"),
+        (18, "╱╲╲"),
+    ];
+
+    for (row, (x, line)) in picture.iter().enumerate() {
+        frame.write_mark_at(*x, 5 + row, line, color);
     }
 }

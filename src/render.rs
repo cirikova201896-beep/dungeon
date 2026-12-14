@@ -208,6 +208,11 @@ Position::E => {
         item_view::draw(&mut frame, item, 0, 12, 12);
     }
 
+    // ДОБАВЛЕНО: 14.12.26 отображение оружия от первого лица
+    if let Some(weapon) = player.weapon() {
+        item_view::draw_held_weapon(&mut frame, weapon);
+    }
+
     // ДОБАВЛЕНО: 10.12.26 боковая панель игрового интерфейса
     frame.set_panel(hud::build_panel(player));
 

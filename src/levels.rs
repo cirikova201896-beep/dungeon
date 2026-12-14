@@ -245,6 +245,8 @@ impl Level {
             // ДОБАВЛЕНО: 09.12.26 ключи выходов на каждом уровне
             items: match number {
                 1 => vec![
+                // ДОБАВЛЕНО: 14.12.26 начальное оружие.
+                (1, 4, Item::WoodenSword),
                 (3, 4, Item::Key),
                 (5, 1, Item::Note(1)),
                 (4, 1, Item::ExitKey(1)),

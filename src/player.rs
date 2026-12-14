@@ -61,6 +61,8 @@ pub struct Player {
     inventory: Vec<Item>,
     // ДОБАВЛЕНО: 14.12.26 текущее состояние игрока
     health: usize,
+    weapon: Option<Item>, // ДОБАВЛЕНО: 14.12.26 экипированное оружие
+    weapon_drawn: bool, // ДОБАВЛЕНО: 14.12.26 оружие в руках
     // ДОБАВЛЕНО: 18.11.26 отдельный массив открытых дверей
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
     // УБРАНО: 07.12.26 теперь состояние двери хранится в самой карте
@@ -79,6 +81,8 @@ impl Player {
             // ДОБАВЛЕНО: 08.12.26 в начале игры инвентарь пустой
             inventory: Vec::new(),
             health: MAX_HEALTH,
+            weapon: None,
+            weapon_drawn: false,
             level,
         };
         // стартовая клетка и всё вокруг неё сразу открыты
@@ -295,6 +299,32 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
     // ДОБАВЛЕНО: 14.12.26 Получение текущего здоровья игрока
     pub fn health(&self) -> usize {
         self.health
+    }
+
+    // ДОБАВЛЕНО: 14.12.26 экипировка оружия
+    pub fn equip_weapon(&mut self, weapon: Item) {
+        self.weapon = Some(weapon);
+        self.weapon_drawn = true;
+    }
+    
+    // Получение оружия в руках
+    pub fn weapon(&self) -> Option<Item> {
+        if self.weapon_drawn {
+            
+            self.weapon
+        } else {
+            None
+        }
+    }
+    
+    // ДОБАВЛЕНО: 14.12.26 достать или убрать оружие
+    pub fn toggle_weapon(&mut self) -> Option<bool> {
+        if self.weapon.is_none() {
+            return None;
+        }
+
+        self.weapon_drawn = !self.weapon_drawn;
+        Some(self.weapon_drawn)
     }
 
     // ДОБАВЛЕНО: 14.12.26 получение урона игроком
