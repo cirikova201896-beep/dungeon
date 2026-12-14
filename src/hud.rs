@@ -1,5 +1,5 @@
 use crate::block::Block;
-use crate::player::Player;
+use crate::player::{Player, MAX_HEALTH};
 use crate::item_view;
 
 // ДОБАВЛЕНО: 10.12.26 размеры боковой панели
@@ -56,10 +56,17 @@ pub fn build_panel(player: &Player) -> Vec<String> {
 
     panel.push(format!("╔{}╗", border));
 
-    // Здесь позже будут отображаться сердечки
+    // ДОБАВЛЕНО: 14.12.26 отображение здоровья в виде сердечек
+    let full_hearts = "\u{2764}\u{FE0E} ".repeat(player.health());
+    let empty_hearts = "\u{2764}\u{FE0E} ".repeat(MAX_HEALTH - player.health());
+    
     panel.push(format!(
-        "║ {:<44} ║",
-        "ЗДОРОВЬЕ: пока не добавлено"
+        "║ ЗДОРОВЬЕ: \x1B[91m{}\x1B[90m{}\x1B[0m{}/{}{:22}║",
+        full_hearts,
+        empty_hearts,
+        player.health(),
+        MAX_HEALTH,
+        ""
     ));
 
     panel.push(format!("╠{}╣", border));
