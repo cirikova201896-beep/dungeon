@@ -20,7 +20,7 @@ const LEVEL_1: [[Block; 7]; 7] = [
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 1
     // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в нижней части карты
-    [Block::Wall, Block::Chest(Item::Bandage), Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
+    [Block::Wall, Block::Chest(Item::Medkit), Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
@@ -31,7 +31,7 @@ const LEVEL_2: [[Block; 11]; 11] = [
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
     // Y = 9 (Старт игрока: x=1)
     // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в дальней комнате
-    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Chest(Item::Bandage), Block::Wall],
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Chest(Item::Medkit), Block::Wall],
     // Y = 8
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 7
@@ -62,7 +62,7 @@ const LEVEL_3: [[Block; 15]; 15] = [
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 11
     // ДОБАВЛЕНО: 08.12.26 сундук с бинтом
-    [Block::Wall, Block::Wall, Block::Chest(Item::Bandage), Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
+    [Block::Wall, Block::Wall, Block::Chest(Item::Medkit), Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
     // Y = 10
     [Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 9
@@ -158,7 +158,7 @@ const MAZE: [[Block; MAP_WIDTH]; MAP_HEIGHT] = [
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 25 (Старт игрока: x=2, y=25, маленькая комната слева сверху)
     // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в отдельной комнате
-    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Chest(Item::Bandage), Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
+    [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Chest(Item::Medkit), Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 24
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
     // Y = 23

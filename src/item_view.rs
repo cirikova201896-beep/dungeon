@@ -58,22 +58,24 @@ fn get_picture(item: Item, distance: usize) -> [&'static str; 4] {
             _ => ["", "", "", " ∞"],
         },
 
-        // Бинт
-        Item::Bandage => match distance {
+        // ИСПРАВЛЕНО: 14.12.26 объёмный рисунок аптечки
+        Item::Medkit => match distance {
             0 => [
-                "   ________",
-                "  ╱   +   ╱│",
-                " ╱_______╱ │",
-                " ╲_______╲_╯",
+            "  ╭────────╮",
+            " ╱________╱│",
+            " │   ✚    ││",
+            " ╰────────╯╱",
             ],
+            
             1 => [
-                "",
-                "  ______",
-                " ╱  +  ╱│",
-                " ╲_____╲╯",
+            "",
+            " ╭──────╮",
+            "╱__✚___╱│",
+            "╰──────╯╱",
             ],
-            2 => ["", "", "", " [+]"],
-            _ => ["", "", "", " +"],
+            
+            2 => ["", "", "", "[ ✚ ]"],
+            _ => ["", "", "", " ✚"],
         },
 
         // Старая записка
@@ -102,7 +104,7 @@ pub fn item_color(item: Item) -> &'static str {
         Item::Key => "93",
         Item::ExitKey(_) => "92",
         Item::Bone => "37",
-        Item::Bandage => "97",
+        Item::Medkit => "97",
         Item::Note(_) => "33",
     }
 }
@@ -136,14 +138,14 @@ pub fn draw(
     }
 
     // Красный крест на бинте
-    if item == Item::Bandage {
+    if item == Item::Medkit {
         let (cross_x, cross_y) = match distance {
-            0 => (6, 1),
-            1 => (4, 2),
+            0 => (5, 2),
+            1 => (3, 2),
             2 => (2, 3),
             _ => (1, 3),
         };
 
-        frame.write_mark_at(x + cross_x, y + cross_y, "+", "91");
+        frame.write_mark_at(x + cross_x, y + cross_y, "✚", "91");
     }
 }

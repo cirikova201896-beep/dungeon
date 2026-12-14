@@ -302,6 +302,21 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         self.health = self.health.saturating_sub(damage);
     }
 
+    // ДОБАВЛЕНО: 14.12.26 восстановление здоровья аптечкой
+    pub fn use_medkit(&mut self, index: usize) -> bool {
+        if self.health == MAX_HEALTH {
+            return false;
+        }
+        
+        if self.inventory.get(index) != Some(&Item::Medkit) {
+            return false;
+        }
+        
+        self.health = (self.health + 2).min(MAX_HEALTH);
+        self.inventory.remove(index);
+    true
+}
+
     // ДОБАВЛЕНО: 08.12.26 подбор предмета в текущей клетке игрока
     pub fn pick_item(&mut self) -> Option<Item> {
         let item = self.level.take_item(self.x, self.y)?;

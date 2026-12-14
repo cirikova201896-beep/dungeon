@@ -4,14 +4,18 @@ use crate::item::Item;
 use crate::render::print_inventory;
 
 // ДОБАВЛЕНО: 13.12.26 использование предметов из инвентаря
-pub fn use_item(player: &Player) {
+pub fn use_item(player: &mut Player) {
     if player.inventory().is_empty() {
         println!("Инвентарь пуст.");
         return;
     }
 
-    print_inventory(player);
-    println!("Введите номер предмета:");
+    // ИСПРАВЛЕНО: 14.12.26 полный инвентарь выводится только при наличии более 7 предметов
+    if player.inventory().len() > 7 {
+        print_inventory(player);
+    }
+
+println!("Введите номер предмета, который хотите использовать:");
 
     let mut input = String::new();
 
@@ -31,6 +35,17 @@ pub fn use_item(player: &Player) {
     // Нумерация предметов начинается с 1, а индексы с 0
     match player.inventory().get(number - 1) {
         Some(Item::Note(number)) => read_note(*number),
+
+        // ДОБАВЛЕНО: 14.12.26 использование аптечки
+        Some(Item::Medkit) => {
+            if player.use_medkit(number - 1) {
+                println!("\x1B[92mВы использовали аптечку!\x1B[0m");
+                println!("Здоровье: {}/5", player.health());
+            } else {
+                println!("\x1B[92mУ ВАС УЖЕ ПОЛНОЕ ЗДОРОВЬЕ!\x1B[0m");
+            }
+        }
+
         Some(_) => println!("Этот предмет пока нельзя использовать таким способом."),
         None => println!("Предмета с таким номером нет."),
     }

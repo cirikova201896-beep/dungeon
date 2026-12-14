@@ -96,14 +96,14 @@ fn main() {
 
             // ДОБАВЛЕНО: 13.12.26 взаимодействие с предметами инвентаря
             "U" | "u" => {
-                inventory::use_item(&player);
+                inventory::use_item(&mut player);
                 None
             }
 
             // ДОБАВЛЕНО: 08.12.26 подбор предмета по клавише E
             "E" | "e" => {
                 match player.pick_item() {
-                    Some(item) => println!("Вы подобрали: {}!", item),
+                    Some(item) => println!("Вы подобрали: \x1B[93m{}\x1B[0m!", item),
                     None => println!("Здесь нет предметов."),
                 }
                 None
@@ -180,7 +180,7 @@ fn main() {
                     // ДОБАВЛЕНО: 08.12.26 открытие сундуков
                     Block::Chest(_) => {
                         if let Some(item) = player.open_chest_ahead() {
-                            println!("Вы открыли сундук! Внутри: {}.", item);
+                            println!("Вы открыли сундук! Внутри: \x1B[93m{}\x1B[0m.", item);
                         }
                     }
                     Block::OpenChest => println!("Сундук уже открыт и пуст."),

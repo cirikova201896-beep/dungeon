@@ -5,7 +5,7 @@ use std::fmt;
 pub enum Item {
     Key,     // Ключ для запертой двери
     ExitKey(usize),// ДОБАВЛЕНО: 09.12.26 ключ выхода с номером уровня
-    Bandage, // Бинт для восстановления здоровья
+    Medkit, // Аптечка для восстановления здоровья
     Bone,    // Косточка для собаки
     Note(usize), // ИСПРАВЛЕНО: 13.12.26 записка с номером этажа
 }
@@ -16,7 +16,7 @@ impl fmt::Display for Item {
         let name = match self {
             Item::Key => "Ржавый ключ",
             Item::ExitKey(number) => return write!(f, "Ключ выхода (этаж {})", number),
-            Item::Bandage => "Бинт",
+            Item::Medkit => "Аптечка",
             Item::Bone => "Косточка",
             Item::Note(number) => return write!(f, "Записка № {}", number),
         };
