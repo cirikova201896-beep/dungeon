@@ -115,7 +115,7 @@ pub fn build_panel(player: &Player) -> Vec<String> {
 
     panel.push(format!(
         "║ {:<44} ║",
-        "M - карта | I - инвентарь | U - предмет"
+        "M - карта | U - использовать предмет"
     ));
 
     panel.push(format!("╚{}╝", border));
