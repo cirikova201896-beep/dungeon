@@ -43,6 +43,7 @@ pub enum Step {
     LockedDoor, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в запертую дверь
     Chest, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в сундук
     LockedExit, // ДОБАВЛЕНО: 09.12.26 игрок упёрся в запертый выход
+    Monster, // ДОБАВЛЕНО: 14.12.26 столкновение с монстром
 }
 
 // пункт 3 игрок
@@ -63,6 +64,8 @@ pub struct Player {
     health: usize,
     weapon: Option<Item>, // ДОБАВЛЕНО: 14.12.26 экипированное оружие
     weapon_drawn: bool, // ДОБАВЛЕНО: 14.12.26 оружие в руках
+    // ДОБАВЛЕНО: 14.12.26 журнал последних событий
+    events: Vec<(String, &'static str)>,
     // ДОБАВЛЕНО: 18.11.26 отдельный массив открытых дверей
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
     // УБРАНО: 07.12.26 теперь состояние двери хранится в самой карте
@@ -83,6 +86,7 @@ impl Player {
             health: MAX_HEALTH,
             weapon: None,
             weapon_drawn: false,
+            events: Vec::new(),
             level,
         };
         // стартовая клетка и всё вокруг неё сразу открыты
@@ -142,6 +146,11 @@ impl Player {
     // ИСПРАВЛЕНО: 07.12.26 метод возвращает результат с направлением движения
     fn step(&mut self, forward: isize, side: isize, result: Step) -> Step {
         let (new_x, new_y) = self.cell_at(forward, side);
+        
+        // ДОБАВЛЕНО: 14.12.26 монстр не пропускает игрока
+        if self.level.monster_index(new_x, new_y).is_some() {
+            return Step::Monster;
+        }
         // ИСПРАВЛЕНО: 18.11.26 закрытая дверь не пускает, как стена, но сообщение у неё своё
         match self.block_at(new_x, new_y) {
             Block::Wall => return Step::Wall,
@@ -296,6 +305,20 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         &self.inventory
     }
 
+    // ДОБАВЛЕНО: 14.12.26 добавление события в журнал
+    pub fn add_event(&mut self, message: &str, color: &'static str) {
+        self.events.push((message.to_string(), color));
+        
+        if self.events.len() > 3 {
+            self.events.remove(0);
+        }
+    }
+    
+    // Получение последних событий
+    pub fn events(&self) -> &[(String, &'static str)] {
+        &self.events
+    }
+
     // ДОБАВЛЕНО: 14.12.26 Получение текущего здоровья игрока
     pub fn health(&self) -> usize {
         self.health
@@ -327,6 +350,60 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         Some(self.weapon_drawn)
     }
 
+    // ДОБАВЛЕНО: 14.12.26 атака монстра перед игроком
+    pub fn attack(&mut self) {
+        // Проверяем, есть ли оружие в руках
+        let weapon = match self.weapon() {
+            Some(weapon) => weapon,
+            None => {
+                self.add_event("Сначала достаньте оружие!", "93");
+                return;
+            }
+        };
+
+        // Ищем монстра прямо перед игроком
+        let (x, y) = self.cell_at(1, 0);
+
+        let index = match self.level.monster_index(x, y) {
+            Some(index) => index,
+            None => {
+                self.add_event("Перед вами нет монстра.", "0");
+                return;
+            }
+        };
+
+        // Наносим монстру урон
+        let monster = &mut self.level.monsters[index];
+        let damage = weapon.damage().min(monster.health);
+        
+        monster.health = monster.health.saturating_sub(damage);
+        
+        let name = monster.name;
+        let health = monster.health;
+        let enemy_damage = monster.damage;
+        
+        self.add_event(
+            &format!("Вы нанесли монстру {} урон: {}!", name, damage),
+            "93",
+        );
+        
+        // Проверяем, выжил ли монстр
+        if health == 0 {
+            self.add_event(
+                &format!("Монстр {} повержен!", name),
+                "92",
+            );
+        } else {
+            // Ответная атака монстра
+            self.take_damage(enemy_damage);
+            
+            self.add_event(
+                &format!("Монстр {} атакует! Вы потеряли {} HP.", name, enemy_damage),
+                "91",
+            );
+        }
+    }
+    
     // ДОБАВЛЕНО: 14.12.26 получение урона игроком
     pub fn take_damage(&mut self, damage: usize) {
         self.health = self.health.saturating_sub(damage);

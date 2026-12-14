@@ -2,6 +2,7 @@ use crate::block::Block;
 use crate::player::Direction;
 use std::ops::{Index, IndexMut};
 use crate::item::Item;
+use crate::monster::Monster;
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
 // ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
@@ -224,6 +225,8 @@ pub struct Level {
     pub direction: Direction,
     // ДОБАВЛЕНО: 08.12.26 предметы на уровне (x, y, предмет)
     items: Vec<(usize, usize, Item)>,
+    // ДОБАВЛЕНО: 14.12.26 монстры текущего уровня
+    pub monsters: Vec<Monster>,
 }
 
 impl Level {
@@ -240,6 +243,19 @@ impl Level {
             start_x,
             start_y,
             direction: Direction::East,
+            // ДОБАВЛЕНО: 14.12.26 размещение монстров по уровням
+            monsters: match number {
+                1 => vec![
+                Monster {
+                    name: "Тень",
+                    x: 5,
+                    y: 3,
+                    health: 2,
+                    damage: 1,
+                },
+            ],
+            _ => Vec::new(),
+        },
             // ДОБАВЛЕНО: 08.12.26 размещение предметов на карте
             // ИСПРАВЛЕНО: 08.12.26 предметы распределены по пяти уровням
             // ДОБАВЛЕНО: 09.12.26 ключи выходов на каждом уровне
@@ -284,6 +300,16 @@ impl Level {
         }
         self[(x as usize, y as usize)]
     }
+
+    // ДОБАВЛЕНО: 14.12.26 поиск живого монстра по координатам
+    pub fn monster_index(&self, x: isize, y: isize) -> Option<usize> {
+        self.monsters.iter().position(|monster| {
+            monster.x as isize == x
+            && monster.y as isize == y
+            && monster.health > 0
+        })
+    }
+    
     // ДОБАВЛЕНО: 08.12.26 поиск номера предмета по координатам
     fn item_index(&self, x: usize, y: usize) -> Option<usize> {
         self.items.iter().position(|&(item_x, item_y, _)| {

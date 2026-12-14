@@ -169,3 +169,35 @@ pub fn build_panel(player: &Player) -> Vec<String> {
         }
         panel
     }
+
+    // ДОБАВЛЕНО: 14.12.26 журнал событий под игровыми окнами
+pub fn print_events(player: &Player) {
+    let border = "═".repeat(106);
+
+    println!("╔{}╗", border);
+    print_event_line("ЖУРНАЛ СОБЫТИЙ", "93");
+    println!("╠{}╣", border);
+
+    for row in 0..3 {
+        if let Some((message, color)) = player.events().get(row) {
+            print_event_line(message, color);
+        } else {
+            print_event_line("", "0");
+        }
+    }
+
+    println!("╠{}╣", border);
+    print_event_line("ПОДСКАЗКИ", "95");
+}
+
+// Вывод одной строки внутри журнала
+pub fn print_event_line(message: &str, color: &str) {
+    for line in message.split('\n') {
+        println!("║ \x1B[{}m{:<104}\x1B[0m ║", color, line);
+    }
+}
+
+// Нижняя граница журнала
+pub fn finish_events() {
+    println!("╚{}╝", "═".repeat(106));
+}

@@ -39,10 +39,12 @@ println!("Введите номер предмета, который хотит�
         // ДОБАВЛЕНО: 14.12.26 использование аптечки
         Some(Item::Medkit) => {
             if player.use_medkit(number - 1) {
-                println!("\x1B[92mВы использовали аптечку!\x1B[0m");
-                println!("Здоровье: {}/5", player.health());
+                player.add_event(
+                    &format!("Вы использовали аптечку! Здоровье: {}/5", player.health()),
+                    "92",
+                );
             } else {
-                println!("\x1B[92mУ ВАС УЖЕ ПОЛНОЕ ЗДОРОВЬЕ!\x1B[0m");
+                player.add_event("У ВАС УЖЕ ПОЛНОЕ ЗДОРОВЬЕ!", "92");
             }
         }
 
@@ -50,7 +52,10 @@ println!("Введите номер предмета, который хотит�
         Some(item) if matches!(item, Item::WoodenSword | Item::IronSword | Item::CursedSword) => {
             let weapon = *item;
             player.equip_weapon(weapon);
-            println!("\x1B[92mВы экипировали: {}!\x1B[0m", weapon);
+            player.add_event(
+                &format!("Вы экипировали: {}!", weapon),
+                "92",
+            );
         }
 
         Some(_) => println!("Этот предмет пока нельзя использовать таким способом."),

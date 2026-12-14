@@ -208,6 +208,12 @@ Position::E => {
         item_view::draw(&mut frame, item, 0, 12, 12);
     }
 
+    // ДОБАВЛЕНО: 14.12.26 отображение монстра перед игроком
+    let (x, y) = player.cell_at(1, 0);
+    if player.level.monster_index(x, y).is_some() {
+        crate::monster::draw_shadow(&mut frame);
+    }
+
     // ДОБАВЛЕНО: 14.12.26 отображение оружия от первого лица
     if let Some(weapon) = player.weapon() {
         item_view::draw_held_weapon(&mut frame, weapon);
@@ -290,18 +296,40 @@ pub fn show(player: &Player) {
     // пункт 12 вид перед игроком (стены и выход из wall.rs и exit.rs)
     println!();
     render_view(player);
+    // ДОБАВЛЕНО: 14.12.26 вывод журнала событий
+    hud::print_events(player);
     
     // ДОБАВЛЕНО: 08.12.26 инвентарь виден после каждого хода
     // ИСПРАВЛЕНО: 10.12.26 инвентарь перенесён в боковую панель
 
     // ДОБАВЛЕНО: 08.12.26 подсказка о предмете в текущей клетке
     if let Some(item) = player.level.item_at(player.x, player.y) {
-        println!("Вы нашли: {}. Нажмите E, чтобы подобрать.", item);
+        hud::print_event_line(
+            &format!("Вы нашли: {}. Нажмите E/У, чтобы подобрать.", item),
+            "93",
+        );
     }
     print_door_hint(player);
     // ДОБАВЛЕНО: 09.12.26 показываем надписи на стенах
     print_wall_hint(player);
+    
+    // Подсказка о монстре перед игроком
+    let (x, y) = player.cell_at(1, 0);
+    if let Some(index) = player.level.monster_index(x, y) {
+        let monster = &player.level.monsters[index];
+        hud::print_event_line(
+            &format!("Перед вами {}! Здоровье: {} HP.", monster.name, monster.health),
+            "91",
+        );
+        
+        hud::print_event_line(
+            "Нажмите F/А, чтобы атаковать.",
+            "95",
+        );
+    }
+    hud::finish_events();
 }
+
 
 // ДОБАВЛЕНО: 09.12.26 надписи на стенах перед игроком
 // ИСПРАВЛЕНО: 09.12.26 чтение оформленных надписей по команде P
@@ -314,11 +342,20 @@ fn print_wall_hint(player: &Player) {
     if player.block_at(x, y) == Block::Wall {
         if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
             if puzzle::wall_mark(player.level.number, x, y).is_some() {
-                println!("\n\x1B[91mВы заметили странную надпись и следы когтей на стене...\x1B[0m");
-                println!("Нажмите P, чтобы прочитать надпись.");
+                hud::print_event_line(
+                    "Вы заметили странную надпись и следы когтей на стене...",
+                    "91",
+                );
+                hud::print_event_line(
+                    "Нажмите P/З, чтобы прочитать надпись.",
+                    "95",
+                );
             } else {
-                println!("\nНа стене выцарапана странная надпись:");
-                println!("\x1B[91m{}\x1B[0m", hint);
+                hud::print_event_line(
+                    "На стене выцарапана странная надпись:",
+                    "95",
+                );
+                hud::print_event_line(hint, "91");
             }
         }
     }
@@ -328,8 +365,11 @@ fn print_wall_hint(player: &Player) {
 
     if player.block_at(left_x, left_y) == Block::Wall {
         if puzzle::wall_mark(player.level.number, left_x, left_y).is_some() {
-            println!("\x1B[91mСлева виднеются странные красные символы.\x1B[0m");
-            println!("Повернитесь налево (A).");
+            hud::print_event_line(
+                "Слева виднеются странные красные символы.",
+                "91",
+            );
+            hud::print_event_line("Повернитесь налево (A/Ф).", "95");
         }
     }
 
@@ -338,8 +378,11 @@ fn print_wall_hint(player: &Player) {
 
     if player.block_at(right_x, right_y) == Block::Wall {
         if puzzle::wall_mark(player.level.number, right_x, right_y).is_some() {
-            println!("\x1B[91mСправа виднеются странные красные символы.\x1B[0m");
-            println!("Повернитесь направо (D).");
+            hud::print_event_line(
+                "Справа виднеются странные красные символы.",
+                "91",
+            );
+            hud::print_event_line("Повернитесь направо (D/В).", "95");
         }
     }
 }
@@ -347,33 +390,59 @@ fn print_wall_hint(player: &Player) {
 // ДОБАВЛЕНО: 18.11.26 подсказки про двери, которые игрок нашёл рядом с собой
 // ИСПРАВЛЕНО: 08.12.26 добавлены подсказки про сундуки
 fn print_door_hint(player: &Player) {
-    // игрок стоит прямо в проёме открытой двери
+    // Игрок стоит прямо в проёме открытой двери
     if player.block_at(player.x as isize, player.y as isize) == Block::OpenDoor {
-        println!("Вы стоите в дверном проёме.");
+        hud::print_event_line("Вы стоите в дверном проёме.", "0");
     }
 
-    // дверь прямо перед игроком
+    // Дверь прямо перед игроком
     match player.block_ahead() {
-        Block::Door => println!("Вы нашли дверь! Она закрыта, откройте её командой O."),
+        Block::Door => hud::print_event_line(
+            "Вы нашли дверь! Она закрыта. Нажмите O/Щ, чтобы открыть.",
+            "95",
+        ),
 
         // ДОБАВЛЕНО: 08.12.26 подсказка о запертой двери
-        Block::LockedDoor => println!("На двери висит замок. Вам понадобится ключ."),
+        Block::LockedDoor => hud::print_event_line(
+            "На двери висит замок. Вам понадобится ключ.",
+            "93",
+        ),
 
-        Block::OpenDoor => println!("Перед вами открытая дверь. Её можно закрыть командой C."),
+        Block::OpenDoor => hud::print_event_line(
+            "Перед вами открытая дверь. Её можно закрыть командой C/С.",
+            "95",
+        ),
 
         // ДОБАВЛЕНО: 09.12.26 подсказки для двух состояний выхода
-        Block::LockedExit => println!("Зелёная дверь заперта. Найдите ключ и подсказки, затем нажмите O."),
-        Block::Exit => println!("Выход открыт! Идите вперёд (W)."),
+        Block::LockedExit => hud::print_event_line(
+            "Зелёная дверь заперта. Найдите ключ и подсказки, затем нажмите O/Щ.",
+            "92",
+        ),
+
+        Block::Exit => hud::print_event_line(
+            "Выход открыт! Идите вперёд (W/Ц).",
+            "92",
+        ),
 
         // ДОБАВЛЕНО: 08.12.26 подсказки про сундуки
-        Block::Chest(_) => println!("Перед вами старый сундук. Нажмите O, чтобы открыть."),
-        Block::OpenChest => println!("Перед вами открытый пустой сундук."),
+        Block::Chest(_) => hud::print_event_line(
+            "Перед вами старый сундук. Нажмите O/Щ, чтобы открыть.",
+            "93",
+        ),
+
+        Block::OpenChest => hud::print_event_line(
+            "Перед вами открытый пустой сундук.",
+            "95",
+        ),
 
         // ДОБАВЛЕНО: 09.12.26 надписи на дверях головоломки
         Block::PuzzleDoor(number) => {
-            println!("\nНа двери выгравирована надпись:");
-            println!("\x1B[95m{}\x1B[0m", puzzle::door_hint(number));
-            println!("Нажмите O, если считаете эту дверь правильной.");
+            hud::print_event_line("На двери выгравирована надпись:", "95");
+            hud::print_event_line(puzzle::door_hint(number), "95");
+            hud::print_event_line(
+                "Нажмите O/Щ, если считаете эту дверь правильной.",
+                "95",
+            );
         }
 
         _ => {}

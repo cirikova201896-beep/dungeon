@@ -11,6 +11,7 @@ mod puzzle; // ДОБАВЛЕНО: 09.12.26 головоломки подзем�
 mod item_view; // ДОБАВЛЕНО: 10.12.26 рисунки предметов
 mod hud; // ДОБАВЛЕНО: 10.12.26 игровой интерфейс
 mod inventory; // ДОБАВЛЕНО: 13.12.26 взаимодействие с предметами
+mod monster; // ДОБАВЛЕНО: 14.12.26 монстры подземелья
 use std::io;
 use block::Block;
 use player::{Player, Step};
@@ -70,13 +71,13 @@ fn main() {
             // ИСПРАВЛЕНО: 13.12.26 убрала движение боком
             "A" | "a" | "Ф" | "ф" => {
                 player.turn_left();
-                println!("Вы повернули налево!");
+                player.add_event("Вы повернули налево!", "0");
                 None
             }
             
             "D" | "d" | "В" | "в" => {
                 player.turn_right();
-                println!("Вы повернули направо!");
+                player.add_event("Вы повернули направо!", "0");
                 None
             }
             
@@ -88,17 +89,27 @@ fn main() {
             // ДОБАВЛЕНО: 08.12.26 просмотр инвентаря по клавише I
             // УБРАНО% 14.12.26 инвентарь видео справа от кадра, а полный список предметов доступен через U
 
+            // ДОБАВЛЕНО: 14.12.26 атака монстра
+            "F" | "f" | "А" | "а" => {
+                player.attack();
+                None
+            }            
+
             // ДОБАВЛЕНО: 14.12.26 достать или убрать оружие
             "H" | "h" | "Р" | "р" => {
                 match player.toggle_weapon() {
-                    Some(true) => println!("\x1B[92mВы достали оружие!\x1B[0m"),
-                    Some(false) => println!("Вы убрали оружие."),
-                    None => println!("Сначала выберите оружие в инвентаре."),
+                    Some(true) => player.add_event(
+                        "Вы достали оружие!", "92"
+                    ),
+                    Some(false) => player.add_event(
+                        "Вы убрали оружие.", "0"
+                    ),
+                    None => player.add_event(
+                        "Сначала выберите оружие в инвентаре.", "93"
+                    ),
                 }
-                
                 None
             }
-
             // ДОБАВЛЕНО: 13.12.26 взаимодействие с предметами инвентаря
             "U" | "u" | "Г" | "г" => {
                 inventory::use_item(&mut player);
@@ -108,8 +119,11 @@ fn main() {
             // ДОБАВЛЕНО: 08.12.26 подбор предмета по клавише E
             "E" | "e" | "У" | "у" => {
                 match player.pick_item() {
-                    Some(item) => println!("Вы подобрали: \x1B[93m{}\x1B[0m!", item),
-                    None => println!("Здесь нет предметов."),
+                    Some(item) => player.add_event(
+                        &format!("Вы подобрали: {}!", item),
+                        "93",
+                    ),
+                    None => player.add_event("Здесь нет предметов.", "0"),
                 }
                 None
             }
@@ -185,15 +199,23 @@ fn main() {
                     // ДОБАВЛЕНО: 08.12.26 открытие сундуков
                     Block::Chest(_) => {
                         if let Some(item) = player.open_chest_ahead() {
-                            println!("Вы открыли сундук! Внутри: \x1B[93m{}\x1B[0m.", item);
+                            player.add_event(
+                                &format!("Вы открыли сундук! Внутри: {}.", item),
+                                "93",
+                            );
                         }
                     }
-                    Block::OpenChest => println!("Сундук уже открыт и пуст."),
-                    _ => println!("Перед вами нет двери или сундука."),
+                    Block::OpenChest => player.add_event(
+                        "Сундук уже открыт и пуст.",
+                        "93",
+                    ),
+                    _ => player.add_event(
+                        "Перед вами нет двери или сундука.",
+                        "0",
+                    ),
                 }
                 None
             }
-            
             "C" | "c" | "С" | "с" => {
                 match player.block_ahead() {
                     Block::OpenDoor => {
@@ -223,13 +245,14 @@ fn main() {
         if let Some(result) = result {
             // ИСПРАВЛЕНО: 18.11.26 у закрытой двери своё сообщение
             match result {
-                Step::MovedForward => println!("Вы идёте вперёд!"),
-                Step::MovedBackward => println!("Вы идёте назад!"),
-                Step::Wall => println!("Стена! Дальше нельзя"),
-                Step::ClosedDoor => println!("Дверь закрыта! Откройте её командой O."),
-                Step::LockedDoor => println!("Дверь заперта! Вам нужен ключ."),
-                Step::Chest => println!("Перед вами сундук! Дальше нельзя."), // ДОБАВЛЕНО: 08.12.26 сообщение при столкновении с сундуком
-                Step::LockedExit => println!("Выход заперт! Найдите специальный ключ."),// ДОБАВЛЕНО: 09.12.26 сообщение о запертом выходе
+                Step::MovedForward => player.add_event("Вы идёте вперёд!", "0"),
+                Step::MovedBackward => player.add_event("Вы идёте назад!", "0"),
+                Step::Wall => player.add_event("Стена! Дальше нельзя.", "91"),
+                Step::ClosedDoor => player.add_event("Дверь закрыта! Нажмите O/Щ.", "93"),
+                Step::LockedDoor => player.add_event("Дверь заперта! Вам нужен ключ.", "93"),
+                Step::Chest => player.add_event("Перед вами сундук! Дальше нельзя.", "93"),
+                Step::LockedExit => player.add_event("Выход заперт! Найдите специальный ключ.", "93"),
+                Step::Monster => player.add_event("Существо преградило вам путь!", "91"),
             }
         }
 
