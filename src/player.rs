@@ -297,6 +297,11 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         self.health
     }
 
+    // ДОБАВЛЕНО: 14.12.26 получение урона игроком
+    pub fn take_damage(&mut self, damage: usize) {
+        self.health = self.health.saturating_sub(damage);
+    }
+
     // ДОБАВЛЕНО: 08.12.26 подбор предмета в текущей клетке игрока
     pub fn pick_item(&mut self) -> Option<Item> {
         let item = self.level.take_item(self.x, self.y)?;
