@@ -120,12 +120,43 @@ pub fn build_panel(player: &Player) -> Vec<String> {
 
     panel.push(format!("╠{}╣", border));
 
-    panel.push(format!(
-        "║ {:<44} ║",
-        "M - карта | U - использовать предмет"
-    ));
-
+    // ИСПРАВЛЕНО: 14.12.26 место для оружия и компаньона
+    panel.push(format!("║ {:<44} ║", ""));
     panel.push(format!("╚{}╝", border));
 
-    panel
-}
+    // ДОБАВЛЕНО: 14.12.26 отдельная рамка управления
+    let controls_border = "═".repeat(24);
+
+    let mut controls = vec![
+    format!("╔{}╗", controls_border),
+    format!("║ \x1B[93m{:^22}\x1B[0m ║", "УПРАВЛЕНИЕ"),
+    format!("╠{}╣", controls_border),
+    ];
+    
+    for (key, action) in [
+        ("W/Ц", "Вперёд"),
+        ("S/Ы", "Назад"),
+        ("A/Ф", "Поворот налево"),
+        ("D/В", "Поворот направо"),
+        ("O/Щ", "Открыть"),
+        ("C/С", "Закрыть"),
+        ("E/У", "Подобрать"),
+        ("P/З", "Читать"),
+        ("M/Ь", "Карта"),
+        ("U/Г", "Использовать"),
+        ] {
+            controls.push(format!(
+                "║ \x1B[93m{:<3}\x1B[0m - {:<16} ║",
+                key, action
+            ));
+        }
+        
+        controls.push(format!("╚{}╝", controls_border));
+        
+        // Соединяем строки двух панелей
+        for (line, control) in panel.iter_mut().zip(controls.iter()) {
+            line.push_str("    ");
+            line.push_str(control);
+        }
+        panel
+    }

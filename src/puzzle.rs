@@ -65,7 +65,10 @@ pub fn solve(number: usize) -> bool {
     }
 
     // Убираем лишние пробелы и не учитываем регистр букв
-    answer.trim().to_lowercase() == correct_answer
+    let answer = answer.trim().to_lowercase();
+    
+    // ДОБАВЛЕНО: 14.12.26 английский вариант ответа первого уровня
+    answer == correct_answer || (number == 1 && answer == "shadow")
 }
 
 // ДОБАВЛЕНО: 09.12.26 надписи на стенах подземелья
