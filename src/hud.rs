@@ -148,8 +148,7 @@ pub fn build_panel(player: &Player) -> Vec<String> {
     
     // ИСПРАВЛЕНО: 14.12.26 добавлена команда атаки
     for (key, action) in [
-        ("W/Ц", "Вперёд"),
-        ("S/Ы", "Назад"),
+        ("W/Ц S/Ы", "Вперёд/назад"),
         ("A/Ф D/В", "Повороты"),
         ("O/Щ", "Открыть"),
         ("C/С", "Закрыть"),
@@ -159,8 +158,9 @@ pub fn build_panel(player: &Player) -> Vec<String> {
         ("U/Г", "Использовать"),
         ("H/Р", "Достать/убрать"),
         ("F/А", "Атаковать"),
+        ("G/П", "Выбросить"),
         ] {
-            if key == "A/Ф D/В" {
+            if key.chars().count() > 3 {
                 controls.push(format!(
                     "║ \x1B[93m{:<7}\x1B[0m - {:<12} ║",
                     key, action

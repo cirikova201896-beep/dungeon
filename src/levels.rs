@@ -323,6 +323,15 @@ impl Level {
         Some(self.items[index].2)
     }
 
+    // ДОБАВЛЕНО: 15.12.26 размещение выброшенного предмета на карте
+    pub fn drop_item(&mut self, x: usize, y: usize, item: Item) -> bool {
+        if self.item_at(x, y).is_some() {
+            return false;
+        }
+        self.items.push((x, y, item));
+        true
+    }
+
     // ДОБАВЛЕНО: 08.12.26 забираем предмет с карты
     pub fn take_item(&mut self, x: usize, y: usize) -> Option<Item> {
         let index = self.item_index(x, y)?;

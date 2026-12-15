@@ -424,6 +424,35 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
     true
 }
 
+    // ДОБАВЛЕНО: 15.12.26 выбрасывание предмета из инвентаря
+    pub fn drop_item(&mut self, index: usize) {
+        let item = match self.inventory.get(index) {
+            Some(item) => *item,
+            None => {
+                self.add_event("Предмета с таким номером нет.", "93");
+                return;
+            }
+        };
+        // Проверяем, свободна ли клетка
+        if !self.level.drop_item(self.x, self.y, item) {
+            self.add_event("На полу уже лежит предмет!", "93");
+            return;
+        }
+        
+        self.inventory.remove(index);
+
+        // Если выбросили экипированное оружие, убираем его из рук
+        if self.weapon == Some(item) {
+            self.weapon = None;
+            self.weapon_drawn = false;
+        }
+        
+        self.add_event(
+            &format!("Вы выбросили: {}.", item),
+            "93",
+        );
+    }
+
     // ДОБАВЛЕНО: 08.12.26 подбор предмета в текущей клетке игрока
     pub fn pick_item(&mut self) -> Option<Item> {
         let item = self.level.take_item(self.x, self.y)?;

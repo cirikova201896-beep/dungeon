@@ -63,6 +63,31 @@ println!("Введите номер предмета, который хотит�
     }
 }
 
+// ДОБАВЛЕНО: 15.12.26 выбор предмета для выбрасывания
+pub fn drop_item(player: &mut Player) {
+    if player.inventory().is_empty() {
+        player.add_event("Инвентарь пуст.", "0");
+        return;
+    }
+
+    if player.inventory().len() > 7 {
+        print_inventory(player);
+    }
+
+    println!("Введите номер предмета, который хотите выбросить:");
+
+    let mut input = String::new();
+
+    if io::stdin().read_line(&mut input).expect("Ошибка ввода") == 0 {
+        return;
+    }
+
+    match input.trim().parse::<usize>() {
+        Ok(number) if number > 0 => player.drop_item(number - 1),
+        _ => player.add_event("Неверный номер предмета.", "93"),
+    }
+}
+
 // ДОБАВЛЕНО: 13.12.26 содержание записок пяти уровней
 fn read_note(number: usize) {
     let text = match number {
