@@ -271,25 +271,25 @@ impl Level {
                 (1, 1, Item::Note(2)),
                 (9, 7, Item::Bone),
                 (7, 9, Item::ExitKey(2)),
+                (2, 9, Item::IronSword), // ДОБАВЛЕНО: 15.12.26
                 ],
                 3 => vec![
-                (9, 9, Item::Note(3)),
-            (7, 3, Item::ExitKey(3)),
-            ],
-            4 => vec![
-            (16, 17, Item::Note(4)),
-            (4, 15, Item::ExitKey(4)),
-            ],
-            5 => vec![
-            (19, 7, Item::Note(5)),
-            (3, 5, Item::Bone),
-            (8, 3, Item::ExitKey(5)),
-            ],
-            _ => Vec::new(),
-        },
-
+                (9, 9, Item::Note(3)),(7, 3, Item::ExitKey(3)),
+                ],
+                4 => vec![
+                (16, 17, Item::Note(4)),
+                (4, 15, Item::ExitKey(4)),
+                (3, 19, Item::CursedSword), // ДОБАВЛЕНО: 15.12.26
+                ],
+                5 => vec![
+                (19, 7, Item::Note(5)),
+                (3, 5, Item::Bone),
+                (8, 3, Item::ExitKey(5)),
+                ],
+                _ => Vec::new(),
+            },
+        }
     }
-}
 
     // Блок по координатам. Всё за границей текущей карты считается стеной.
     // !!!! убрать супер и изучить трейт Index и IndexMut
