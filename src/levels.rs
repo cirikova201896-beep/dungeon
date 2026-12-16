@@ -279,11 +279,11 @@ impl Level {
                 3 => vec![
                 Monster {
                     kind: MonsterKind::Mutant,
-                    name: "Мутант",
+                    name: "Заражённый пёс",
                     x: 10,
                     y: 7,
                     health: 4,
-                    damage: 1,
+                    damage: 2,
                     chasing: false,
                     patrol_direction: 0,
                     door_waited: false,

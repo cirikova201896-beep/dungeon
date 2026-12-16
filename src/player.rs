@@ -383,12 +383,19 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                 self.level.monsters[index].chasing = true;
                 self.level.monsters[index].lost_turns = 0;
                 
-                // Реакция оборотня при обнаружении игрока
-                if !was_chasing && self.level.number == 2 {
-                    self.add_event(
-                        "Оборотень: Р-р-р... Я чую тебя!",
-                        "91",
-                    );
+                // ИСПРАВЛЕНО: 16.12.26 реакции монстров при обнаружении игрока
+                if !was_chasing {
+                    match self.level.number {
+                        2 => self.add_event(
+                            "Оборотень: Р-р-р... Я чую тебя!",
+                            "91",
+                        ),
+                        3 => self.add_event(
+                            "Раздаётся хриплое рычание заражённого пса...",
+                            "91",
+                        ),
+                        _ => {}
+                    }
                 }
                 // Если следующая клетка занята игроком, атакуем
                 if x == self.x && y == self.y {
@@ -402,8 +409,10 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                         break;
                     }
                 } else {
-                    // Оборотень задерживается перед открытой дверью
-                    if self.level.number == 2
+
+                    // ИСПРАВЛЕНО: 16.12.26 монстры задерживаются перед дверью
+                    if (self.level.number == 2 || self.level.number == 3)
+
                     && self.level.get_block(x as isize, y as isize) == Block::OpenDoor
                     && !self.level.monsters[index].door_waited
                     {
@@ -455,9 +464,8 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                 self.level.monsters[index].chasing = false;
                 self.level.monsters[index].lost_turns = 0;
                 
-                // Оборотень возвращается к патрулированию
-                
-                if self.level.number == 2 {
+                // ИСПРАВЛЕНО: 16.12.26 патрулирование оборотня и заражённого пса
+                if self.level.number == 2 || self.level.number == 3 {
                     self.patrol_monster(index);
                 }
             }

@@ -101,6 +101,79 @@ fn draw_hound(frame: &mut Frame, distance: isize) {
     }
 }
 
+// ДОБАВЛЕНО: 16.12.26 отдельный рисунок заражённого пса
+fn draw_mutant(frame: &mut Frame, distance: isize) {
+    let picture: &[&str] = match distance {
+        // Пёс прямо перед игроком
+        1 => &[
+            ".......OO.OO.O........",
+            ".....OOGGOGGOGOO......",
+            "..OOOGGGGGLLGGBBO.....",
+            ".OBTBTBTBBGGGGBBOOO...",
+            ".OBTBTBTBBGGGBOOBGOO..",
+            ".OBTBTBTBBGGBOBGGEGO..",
+            ".OBBBTBBBBRBOOGGLLGGO.",
+            ".OBBOOOOOBBRBOOGGBOOO.",
+            ".OBO.OBO.OBBO..OROTTO.",
+            ".OBO.OBO.OBOBO...OO...",
+            ".OBO.OBO.OBOBO........",
+            ".OBO.OBO.OBOBOO.......",
+        ],
+
+        // Пёс на расстоянии двух клеток
+        2 => &[
+            "....O.O......",
+            "..OOGGGOO....",
+            ".OBTBTGBOO...",
+            ".OBTBBBOGEOO.",
+            ".OBBBRBOGGGBO",
+            ".OB..OBOOTTO.",
+            ".OB..OB......",
+            ".OBO.OBO.....",
+        ],
+
+        // Пёс на расстоянии трёх клеток
+        3 => &[
+            "..OGO..",
+            ".OTGBO.",
+            "OBBOGEO",
+            "OB.OBO.",
+        ],
+
+        _ => return,
+    };
+
+    // Начальные координаты рисунка
+    let (start_x, start_y) = match distance {
+        1 => (2, 1),
+        2 => (6, 4),
+        _ => (9, 5),
+    };
+
+    // Рисуем пса по отдельным символам
+    for (y, line) in picture.iter().enumerate() {
+        for (x, pixel) in line.chars().enumerate() {
+            let color = match pixel {
+                'O' => "38;5;238", // Тёмный контур
+                'B' => "38;5;101", // Коричневая шерсть
+                'G' => "38;5;107", // Зелёная кожа
+                'L' => "38;5;150", // Светлая кожа
+                'R' => "38;5;124", // Повреждения
+                'T' => "38;5;180", // Рёбра и клыки
+                'E' => "38;5;220", // Жёлтый глаз
+                _ => continue,
+            };
+
+            frame.write_mark_at(
+                start_x + x,
+                start_y + y,
+                "█",
+                color,
+            );
+        }
+    }
+}
+
 // ИСПРАВЛЕНО: 15.12.26 рисунок зависит от вида монстра и расстояния
 pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
         // ДОБАВЛЕНО: 15.12.26 отдельная отрисовка оборотня
@@ -108,6 +181,13 @@ pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
             draw_hound(frame, distance);
             return;
         }
+
+        // ДОБАВЛЕНО: 16.12.26 отдельная отрисовка заражённого пса
+        if kind == MonsterKind::Mutant {
+            draw_mutant(frame, distance);
+            return;
+        }
+
     let picture: &[&str] = match (kind, distance) {
         // Тень и призрак
         (MonsterKind::Shadow | MonsterKind::Ghost, 1) => &[
