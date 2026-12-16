@@ -215,8 +215,13 @@ Position::E => {
         if !item_path_clear(player, distance) {
             break;
         }
-        if player.level.monster_index(x, y).is_some() {
-            crate::monster::draw_shadow(&mut frame, distance);
+        if let Some(index) = player.level.monster_index(x, y) {
+            let monster = &player.level.monsters[index];
+            crate::monster::draw_monster(
+                &mut frame,
+                monster.kind,
+                distance,
+            );
             break;
         }
     }

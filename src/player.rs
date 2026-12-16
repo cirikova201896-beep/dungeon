@@ -350,6 +350,147 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         Some(self.weapon_drawn)
     }
 
+    // ДОБАВЛЕНО: 15.12.26 движение и атака монстров
+    // ИСПРАВЛЕНО: 15.12.26 патрулирование и преследование монстров
+    pub fn update_monsters(&mut self) {
+        
+        // Тень первого уровня остаётся неподвижной
+        if self.level.number == 1 {
+            return;
+        }
+        
+        for index in 0..self.level.monsters.len() {
+            let monster = &self.level.monsters[index];
+            if monster.health == 0 {
+                continue;
+            }
+
+            let name = monster.name;
+            let damage = monster.damage.min(self.health);
+            let was_chasing = monster.chasing;
+
+            // После обнаружения игрока увеличиваем дальность поиска
+            let range = if was_chasing { 6 } else { 3 };
+
+            let next = crate::monster::chase_step(
+                &self.level,
+                monster,
+                (self.x, self.y),
+                range,
+            );
+            
+            if let Some((x, y)) = next {
+                self.level.monsters[index].chasing = true;
+                self.level.monsters[index].lost_turns = 0;
+                
+                // Реакция оборотня при обнаружении игрока
+                if !was_chasing && self.level.number == 2 {
+                    self.add_event(
+                        "Оборотень: Р-р-р... Я чую тебя!",
+                        "91",
+                    );
+                }
+                // Если следующая клетка занята игроком, атакуем
+                if x == self.x && y == self.y {
+                    self.take_damage(damage);
+                    self.add_event(
+                        &format!("{} атакует! Вы потеряли {} HP.", name, damage),
+                        "91",
+                    );
+                    
+                    if self.health == 0 {
+                        break;
+                    }
+                } else {
+                    // Оборотень задерживается перед открытой дверью
+                    if self.level.number == 2
+                    && self.level.get_block(x as isize, y as isize) == Block::OpenDoor
+                    && !self.level.monsters[index].door_waited
+                    {
+                        self.level.monsters[index].door_waited = true;
+                        self.add_event(
+                            "За спиной слышится тяжёлое дыхание...",
+                            "91",
+                        );
+                        continue;
+                    }
+
+    // Монстр делает один шаг к игроку
+    self.level.monsters[index].door_waited = false;
+    self.level.monsters[index].x = x;
+    self.level.monsters[index].y = y;
+}
+            } else {
+                self.level.monsters[index].door_waited = false;
+                // Оборотень пытается найти потерянного игрока
+                if self.level.number == 2 && was_chasing {
+                    self.level.monsters[index].lost_turns += 1;
+                    match self.level.monsters[index].lost_turns {
+                        1 => {
+                            self.add_event(
+                                "Оборотень: Р-р-р... Куда ты спрятался?",
+                                "91",
+                            );
+                            continue;
+                        }
+                        
+                        2 => {
+                            self.add_event(
+                                "Оборотень: Я всё равно тебя найду...",
+                                "91",
+                            );
+                            continue;
+                        }
+                        
+                        _ => {
+                            self.add_event(
+                                "Тяжёлые шаги постепенно стихают...",
+                                "90",
+                            );
+                        }
+                    }
+                }
+                
+                // Монстр прекращает преследование
+                self.level.monsters[index].chasing = false;
+                self.level.monsters[index].lost_turns = 0;
+                
+                // Оборотень возвращается к патрулированию
+                
+                if self.level.number == 2 {
+                    self.patrol_monster(index);
+                }
+            }
+        }
+    }
+
+    // ДОБАВЛЕНО: 15.12.26 патрулирование монстра
+    fn patrol_monster(&mut self, index: usize) {
+        let monster = &self.level.monsters[index];
+        let x = monster.x as isize;
+        let y = monster.y as isize;
+        
+        // Восток, юг, запад, север
+        let directions = [(1, 0), (0, -1), (-1, 0), (0, 1)];
+        for offset in 0..4 {
+            let direction = (monster.patrol_direction + offset) % 4;
+            let (dx, dy) = directions[direction];
+            let nx = x + dx;
+            let ny = y + dy;
+            
+            // Ищем свободную клетку для патрулирования
+            if self.level.get_block(nx, ny) == Block::Floor
+            && self.level.monster_index(nx, ny).is_none()
+            && (nx, ny) != (self.x as isize, self.y as isize)
+            {
+                self.level.monsters[index].x = nx as usize;
+                self.level.monsters[index].y = ny as usize;
+                self.level.monsters[index].patrol_direction = direction;
+                break;
+            }
+        }
+    }
+
     // ДОБАВЛЕНО: 14.12.26 атака монстра перед игроком
     pub fn attack(&mut self) {
         // Проверяем, есть ли оружие в руках

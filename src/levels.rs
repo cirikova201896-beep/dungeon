@@ -2,7 +2,7 @@ use crate::block::Block;
 use crate::player::Direction;
 use std::ops::{Index, IndexMut};
 use crate::item::Item;
-use crate::monster::Monster;
+use crate::monster::{Monster, MonsterKind};
 
 // ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
 // ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
@@ -247,15 +247,81 @@ impl Level {
             monsters: match number {
                 1 => vec![
                 Monster {
+                    kind: MonsterKind::Shadow,
                     name: "Тень",
                     x: 5,
                     y: 3,
                     health: 2,
                     damage: 1,
+                    chasing: false,
+                    patrol_direction: 0,
+                    door_waited: false,
+                    lost_turns: 0,
                 },
-            ],
-            _ => Vec::new(),
-        },
+                ],
+                
+                // ДОБАВЛЕНО: 15.12.26 монстры остальных этажей
+                2 => vec![
+                Monster {
+                    kind: MonsterKind::Hound,
+                    name: "Оборотень",
+                    x: 8,
+                    y: 5,
+                    health: 3,
+                    damage: 1,
+                    chasing: false,
+                    patrol_direction: 0,
+                    door_waited: false,
+                    lost_turns: 0,
+                },
+                ],
+                
+                3 => vec![
+                Monster {
+                    kind: MonsterKind::Mutant,
+                    name: "Мутант",
+                    x: 10,
+                    y: 7,
+                    health: 4,
+                    damage: 1,
+                    chasing: false,
+                    patrol_direction: 0,
+                    door_waited: false,
+                    lost_turns: 0,
+                },
+                ],
+
+                4 => vec![
+                Monster {
+                    kind: MonsterKind::Ghost,
+                    name: "Призрак",
+                    x: 11,
+                    y: 13,
+                    health: 5,
+                    damage: 1,
+                    chasing: false,
+                    patrol_direction: 0,
+                    door_waited: false,
+                    lost_turns: 0,
+                },
+                ],
+                
+                5 => vec![
+                Monster {
+                    kind: MonsterKind::Impostor,
+                    name: "Подражатель",
+                    x: 15,
+                    y: 2,
+                    health: 6,
+                    damage: 1,
+                    chasing: false,
+                    patrol_direction: 0,
+                    door_waited: false,
+                    lost_turns: 0,
+                },
+                ],
+                _ => Vec::new(),
+            },
             // ДОБАВЛЕНО: 08.12.26 размещение предметов на карте
             // ИСПРАВЛЕНО: 08.12.26 предметы распределены по пяти уровням
             // ДОБАВЛЕНО: 09.12.26 ключи выходов на каждом уровне

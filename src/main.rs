@@ -22,9 +22,8 @@ fn main() {
 
     // пункт 3 игрок
     // ИСПРАВЛЕНО: 01.12.26 начинаем с первого уровня, а не с карты 25х29
-    let first_level = levels::get_level(1).expect("Первый уровень не найден");
-    let mut player = Player::new(first_level);
-    
+   let first_level = levels::get_level(1).expect("Первый уровень не найден");
+   let mut player = Player::new(first_level);
 
     println!("Найдите зелёную дверь выхода (X) и ключ от неё!");
        println!("Карта открывается постепенно, по мере того как вы идёте по подземелью.");
@@ -225,8 +224,17 @@ fn main() {
             "C" | "c" | "С" | "с" => {
                 match player.block_ahead() {
                     Block::OpenDoor => {
-                        player.set_door_ahead(false);
-                        println!("Вы закрыли дверь!");
+                        let (x, y) = player.cell_at(1, 0);
+                        // ДОБАВЛЕНО: 15.12.26 монстр мешает закрыть дверь
+                        if player.level.monster_index(x, y).is_some() {
+                            player.add_event(
+                                "Существо мешает закрыть дверь!",
+                                "91",
+                            );
+                        } else {
+                            player.set_door_ahead(false);
+                            println!("Вы закрыли дверь!");
+                        }
                     }
                     Block::Door => println!("Дверь уже закрыта."),
                     Block::LockedDoor => println!("Дверь уже заперта."),
@@ -260,6 +268,14 @@ fn main() {
                 Step::LockedExit => player.add_event("Выход заперт! Найдите специальный ключ.", "93"),
                 Step::Monster => player.add_event("Существо преградило вам путь!", "91"),
             }
+        }
+
+        // ДОБАВЛЕНО: 15.12.26 монстры действуют после движения игрока
+        // ИСПРАВЛЕНО: 15.12.26 неудачный шаг тоже считается ходом
+        if result.is_some()
+        && player.level.get_block(player.x as isize, player.y as isize) != Block::Exit
+        {
+            player.update_monsters();
         }
 
         // ДОБАВЛЕНО: 11.11.26, Ура, победа, если игрок дошёл до выхода
