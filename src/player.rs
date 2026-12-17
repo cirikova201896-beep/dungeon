@@ -54,6 +54,8 @@ pub struct Player {
     direction: Direction,
     // ДОБАВЛЕНО: 01.12.26 текущий уровень подземелья
     pub level: Level,
+    // ДОБАВЛЕНО: 17.12.26 спутник игрока
+    pub bonya: crate::bonya::Bonya,
     // ДОБАВЛЕНО: 18.11.26 какие клетки карты уже открыты (типо туман войны), индексы [y][x]
     // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
     pub seen: Vec<Vec<bool>>,
@@ -87,6 +89,7 @@ impl Player {
             weapon: None,
             weapon_drawn: false,
             events: Vec::new(),
+            bonya: crate::bonya::Bonya::new(),
             level,
         };
         // стартовая клетка и всё вокруг неё сразу открыты
@@ -103,6 +106,8 @@ impl Player {
         self.direction = level.direction;
         self.seen = vec![vec![false; level.width]; level.height];
         self.level = level;
+        // ДОБАВЛЕНО: 17.12.26 Боня переходит на следующий этаж
+        self.bonya.position = None;
         self.reveal();
     }
 
@@ -162,6 +167,16 @@ impl Player {
             Block::Chest(_) | Block::OpenChest => return Step::Chest,
             _ => {}
         }
+
+        // ДОБАВЛЕНО: 17.12.26 Боня следует за игроком
+        if self.bonya.joined {
+            self.bonya.position = Some((
+                self.x as isize,
+                self.y as isize,
+            ));
+            self.bonya.sitting = false;
+        }
+
         self.x = new_x as usize;
         self.y = new_y as usize;
         // ДОБАВЛЕНО: 18.11.26 после каждого шага открываем карту вокруг игрока
@@ -579,6 +594,18 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
     // ДОБАВЛЕНО: 14.12.26 получение урона игроком
     pub fn take_damage(&mut self, damage: usize) {
         self.health = self.health.saturating_sub(damage);
+    }
+
+    // ДОБАВЛЕНО: 17.12.26 использование косточки для Бони
+    pub fn take_bone(&mut self) -> bool {
+        if let Some(index) = self.inventory.iter()
+        .position(|item| *item == Item::Bone)
+        {
+            self.inventory.remove(index);
+            true
+        } else {
+            false
+        }
     }
 
     // ДОБАВЛЕНО: 14.12.26 восстановление здоровья аптечкой

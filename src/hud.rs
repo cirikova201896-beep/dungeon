@@ -32,6 +32,11 @@ fn map_symbol(player: &Player, x: usize, y: usize) -> char {
         return 'M';
     }
 
+    // ДОБАВЛЕНО: 17.12.26 Боня на мини-карте
+    if crate::bonya::is_at(player, x as isize, y as isize) {
+        return 'B';
+    }
+
     // Предметы на полу
     if player.level.item_at(x, y).is_some() {
         return '*';

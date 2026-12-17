@@ -210,11 +210,13 @@ Position::E => {
 
     // ДОБАВЛЕНО: 14.12.26 отображение монстра перед игроком
     // ИСПРАВЛЕНО: 14.12.26 отображение монстров на разных расстояниях
+    // ИСПРАВЛЕНО: 17.12.26 отображение монстров и Бони
     for distance in 1..=3 {
         let (x, y) = player.cell_at(distance, 0);
         if !item_path_clear(player, distance) {
             break;
         }
+        
         if let Some(index) = player.level.monster_index(x, y) {
             let monster = &player.level.monsters[index];
             crate::monster::draw_monster(
@@ -224,7 +226,20 @@ Position::E => {
             );
             break;
         }
-    }
+
+        // Боня видна только тогда, когда находится перед игроком
+        if crate::bonya::is_at(player, x, y)
+        && (!player.bonya.joined
+            || !crate::bonya::danger_near(player))
+            {
+                crate::bonya::draw(
+                    &mut frame,
+                    player,
+                    distance,
+                );
+                break;
+            }
+        }
 
     // ДОБАВЛЕНО: 14.12.26 отображение оружия от первого лица
     if let Some(weapon) = player.weapon() {
@@ -259,6 +274,8 @@ pub fn print_map(player: &Player) {
         ("!", "91", "Запертая дверь"),
         ("C / c", "93", "Сундук / пустой"),
         ("M", "91", "Монстр"),
+        ("D", "93", "Собака"),
+        ("B", "93", "Боня"),
         ("X", "92", "Выход"),
         ("1-4", "95", "Двери головоломки"),
     ];
@@ -303,10 +320,18 @@ pub fn print_map(player: &Player) {
                     print!("\x1B[96m{}\x1B[0m ", player.symbol());
                 } else if !player.seen[row][col] {
                     print!("\x1B[90m▒\x1B[0m ");
-                } else if player.level.monster_index(
+                } else if let Some(index) = player.level.monster_index(
                     col as isize, row as isize
-                ).is_some() {
-                    print!("\x1B[91mM\x1B[0m ");
+                ) {
+                    if player.level.monsters[index].kind
+                    == crate::monster::MonsterKind::DisguisedImpostor
+                    {
+                        print!("\x1B[93mD\x1B[0m ");
+                    } else {
+                        print!("\x1B[91mM\x1B[0m ");
+                    }
+                } else if crate::bonya::is_at(player, col as isize, row as isize) {
+                    print!("\x1B[93mB\x1B[0m ");
                 } else if let Some(item) = player.level.item_at(col, row) {
                     match item {
                         Item::ExitKey(_) => print!("\x1B[92m*\x1B[0m "),
@@ -405,6 +430,27 @@ pub fn show(player: &Player) {
     print_door_hint(player);
     // ДОБАВЛЕНО: 09.12.26 показываем надписи на стенах
     print_wall_hint(player);
+    // ДОБАВЛЕНО: 17.12.26 подсказки от Бони
+    if player.bonya.joined && crate::bonya::danger_near(player) {
+        hud::print_event_line(
+            "Боня насторожилась и тихо зарычала... Рядом опасность!",
+            "93",
+        )
+    } else {
+        if crate::bonya::in_front(player) {
+            hud::print_event_line(
+                "Перед вами Боня. Нажмите P/З, чтобы взаимодействовать.",
+                "93",
+            );
+        }
+
+    if player.bonya.joined && crate::bonya::key_near(player) {
+        hud::print_event_line(
+            "Боня принюхивается. Кажется, поблизости что-то есть.",
+            "93",
+        );
+    }
+}
     
     // Подсказка о монстре перед игроком
     // ИСПРАВЛЕНО: 16.12.26 подсказки для спокойного и злого призрака

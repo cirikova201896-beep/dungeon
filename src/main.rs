@@ -12,6 +12,7 @@ mod item_view; // ДОБАВЛЕНО: 10.12.26 рисунки предметов
 mod hud; // ДОБАВЛЕНО: 10.12.26 игровой интерфейс
 mod inventory; // ДОБАВЛЕНО: 13.12.26 взаимодействие с предметами
 mod monster; // ДОБАВЛЕНО: 14.12.26 монстры подземелья
+mod bonya; // ДОБАВЛЕНО: 17.12.26 спутник игрока
 use std::io;
 use block::Block;
 use player::{Player, Step};
@@ -309,6 +310,14 @@ fn print_victory(player: &Player) {
 
     println!("║ {:<68} ║", health);
 
+    // ДОБАВЛЕНО: 17.12.26 Боня в финале игры
+    if player.bonya.joined {
+        println!(
+            "║ \x1B[92m{:<68}\x1B[0m ║",
+            "Боня выбралась из подземелья вместе с вами."
+        );
+    }
+
     println!("╠{}╣", border);
     println!("║\x1B[{}m{:^70}\x1B[0m║", gold, "ВЫ ВЫЖИЛИ!");
     println!("╚{}╝", border);
@@ -503,12 +512,13 @@ fn main() {
 
             // ДОБАВЛЕНО: 09.12.26 чтение надписей на стенах
             // ИСПРАВЛЕНО: 16.12.26 чтение надписей и разговор с призраком
+            // ИСПРАВЛЕНО: 17.12.26 взаимодействие с Боней
             "P" | "p" | "З" | "з" => {
-                if !talk_to_impostor(&mut player)
+                if !bonya::interact(&mut player)
+                && !talk_to_impostor(&mut player)
                 && !talk_to_ghost(&mut player)
                 {
                     let (x, y) = player.cell_at(1, 0);
-                    
                     if player.block_ahead() == Block::Wall {
                         puzzle::read_wall_hint(player.level.number, x, y);
                     } else {
