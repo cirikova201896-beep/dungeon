@@ -308,12 +308,12 @@ impl Level {
                 
                 5 => vec![
                 Monster {
-                    kind: MonsterKind::Impostor,
-                    name: "Подражатель",
-                    x: 15,
-                    y: 2,
-                    health: 6,
-                    damage: 1,
+                    kind: MonsterKind::DisguisedImpostor,
+                    name: "Собака",
+                    x: 3,
+                    y: 25,
+                    health: 8,
+                    damage: 2,
                     chasing: false,
                     patrol_direction: 0,
                     door_waited: false,
@@ -480,6 +480,6 @@ pub fn print_transition(current: &Level, next: &Level) {
     println!("За зелёной дверью вы обнаружили лестницу, ведущую глубже.\n");
     println!("\x1B[95m{}\x1B[0m", STAIRS);
     println!("\nВы спускаетесь ниже...");
-    println!("ЭТАЖ {} — {}", level_number(next.number), next.name.to_uppercase());
+    println!("ЭТАЖ {} – {}", level_number(next.number), next.name.to_uppercase());
     println!("Нажмите Enter, чтобы продолжить...");
 }

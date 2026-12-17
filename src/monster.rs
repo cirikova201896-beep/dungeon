@@ -11,6 +11,7 @@ pub enum MonsterKind {
     Mutant,
     Ghost,
     AngryGhost, // ДОБАВЛЕНО: 16.12.26 враждебный призрак
+    DisguisedImpostor, // Подражатель в облике обычной собаки
     Impostor,
 }
 // ДОБАВЛЕНО: 14.12.26 характеристики монстра
@@ -258,8 +259,158 @@ fn draw_ghost(frame: &mut Frame, distance: isize, angry: bool) {
     }
 }
 
+// ДОБАВЛЕНО: 17.12.26 рисунок Имитатора пятого уровня
+fn draw_impostor(frame: &mut Frame, distance: isize) {
+    let picture: &[&str] = match distance {
+        1 => &[
+            "..R...R........R...R..",
+            ".RAR.RAR......RAR.RAR.",
+            "..RAAARR......RRAAAR..",
+            "....RAAAARRRRAAAAR....",
+            "....RDDABBBBADDR......",
+            "...RDDDBEBBEBBDDDR....",
+            "..RDDDDDBTTBDDDDDDR...",
+            "..RSDDDDTTTTDDDDSDR...",
+            ".RSDDBDDDDDDDDBDDSDR..",
+            "RDBBDR..RDDDDR..RDBBR.",
+            "RDBBR...RDDDDR...RBBR.",
+            "RCTCR...RTTRTR...RTCR.",
+        ],
+
+        2 => &[
+            ".R.R.....R.R.",
+            "RARAR...RARAR",
+            "..RAABBAAR...",
+            "..RDBEEBDR...",
+            ".RDDDTTDDDR..",
+            "RSBDDDDDDBSR.",
+            "RBBR.RDR.RBBR",
+            "RTCR.RTR.RCTR",
+        ],
+
+        3 => &[
+            "R.R.R.R",
+            "RAABAAR",
+            "RDEEDDR",
+            "T.D.D.T",
+        ],
+
+        _ => return,
+    };
+
+    let (start_x, start_y) = match distance {
+        1 => (2, 1),
+        2 => (6, 4),
+        _ => (9, 5),
+    };
+
+    for (y, line) in picture.iter().enumerate() {
+        for (x, pixel) in line.chars().enumerate() {
+            let color = match pixel {
+                'R' => "38;2;155;35;51",   // Красный контур
+                'A' => "38;2;120;105;79",  // Рога
+                'B' => "38;2;162;152;122", // Костяная морда
+                'D' => "38;2;57;48;58",    // Тёмная шерсть
+                'O' => "38;2;35;28;37",    // Тени
+                'E' => "38;2;255;23;44",   // Красные глаза
+                'T' => "38;2;212;199;166", // Зубы
+                'C' => "38;2;121;101;117", // Когти
+                'S' => "38;2;65;85;112",   // Синие оттенки
+                _ => continue,
+            };
+
+            frame.write_mark_at(
+                start_x + x,
+                start_y + y,
+                "█",
+                color,
+            );
+        }
+    }
+}
+
+// ДОБАВЛЕНО: 17.12.26 Подражатель в облике овчарки
+fn draw_disguised_impostor(frame: &mut Frame, distance: isize) {
+    let picture: &[&str] = match distance {
+        1 => &[
+            ".....O.........O......",
+            "....OAO.......OAO.....",
+            "....OAOO.....OOAO.....",
+            "....OAAOOBBBOOAAO.....",
+            ".....ODDBLLLBDDO......",
+            "....ODDKBLLBKDDO......",
+            "....ODDBBLLLBDDO......",
+            ".....OBLLKKKLLBO......",
+            "......OBLDDLBO........",
+            ".....ODBLLLLBDO.......",
+            ".....OBBLLLLBBO.......",
+            ".....OLLO..OLLO.......",
+        ],
+
+        2 => &[
+            "...O.....O...",
+            "..OAO...OAO..",
+            "..ODDBBBDDO..",
+            "..ODKBLBKDO..",
+            "...OBLKLBO...",
+            "...ODLLLDO...",
+            "...OBLLLBO...",
+            "...OL..LO....",
+        ],
+
+        3 => &[
+            ".O...O.",
+            ".OBBBO.",
+            ".DKBKD.",
+            "..LKL..",
+            "..L.L..",
+        ],
+
+        _ => return,
+    };
+
+    let (start_x, start_y) = match distance {
+        1 => (2, 1),
+        2 => (6, 4),
+        _ => (9, 5),
+    };
+
+    for (y, line) in picture.iter().enumerate() {
+        for (x, pixel) in line.chars().enumerate() {
+            let color = match pixel {
+                'O' => "38;2;74;65;64",    // Контур
+                'A' => "38;2;168;125;92",  // Уши
+                'D' => "38;2;81;68;59",    // Тёмная шерсть
+                'B' => "38;2;188;138;85",  // Рыжая шерсть
+                'L' => "38;2;220;194;154", // Светлая шерсть
+                'K' => "38;2;23;23;25",    // Глаза и нос
+                _ => continue,
+            };
+
+            frame.write_mark_at(
+                start_x + x,
+                start_y + y,
+                "█",
+                color,
+            );
+        }
+    }
+}
+
 // ИСПРАВЛЕНО: 15.12.26 рисунок зависит от вида монстра и расстояния
 pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
+        // ДОБАВЛЕНО: 17.12.26 облик обычной собаки
+        if kind == MonsterKind::DisguisedImpostor {
+            draw_disguised_impostor(frame, distance);
+            return;
+        }
+
+        // ДОБАВЛЕНО: 17.12.26 отдельный рисунок Имитатора
+        if kind == MonsterKind::Impostor {
+            draw_impostor(frame, distance);
+            return;
+        }
+        
         // ДОБАВЛЕНО: 15.12.26 отдельная отрисовка оборотня
         if kind == MonsterKind::Hound {
             draw_hound(frame, distance);
@@ -366,6 +517,7 @@ pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
         MonsterKind::Hound => ("33", "91"),
         MonsterKind::Mutant => ("32", "91"),
         MonsterKind::Ghost | MonsterKind::AngryGhost => ("97", "90"),
+        MonsterKind::DisguisedImpostor => ("33", "97"),
         MonsterKind::Impostor => ("35", "91"),
     };
 

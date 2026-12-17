@@ -104,14 +104,281 @@ fn talk_to_ghost(player: &mut Player) -> bool {
     true
 }
 
+// ДОБАВЛЕНО: 17.12.26 три встречи с Подражателем
+fn talk_to_impostor(player: &mut Player) -> bool {
+    let (x, y) = player.cell_at(1, 0);
+
+    let index = match player.level.monster_index(x, y) {
+        Some(index) => index,
+        None => return false,
+    };
+
+    if player.level.monsters[index].kind
+        != monster::MonsterKind::DisguisedImpostor
+    {
+        return false;
+    }
+
+    // Определяем встречу по координатам собаки
+    let stage = match (x, y) {
+        (3, 25) => 1,
+        (11, 11) => 2,
+        (15, 2) => 3,
+        _ => return false,
+    };
+
+    let has_bone = player.inventory().iter().any(
+        |item| matches!(item, item::Item::Bone)
+    );
+
+    let (description, first_answer, second_answer) = match stage {
+        1 => (
+            [
+                "У двери сидит овчарка.",
+                "Заметив вас, она поднимает голову.",
+                "Кажется, она не боится людей.",
+            ],
+            "1. Позвать собаку",
+            "2. Подойти ближе",
+        ),
+
+        2 => (
+            [
+                "В коридоре снова сидит та же овчарка.",
+                "Она сразу поворачивает голову в вашу сторону.",
+                "За всё это время она ни разу не издала звука.",
+            ],
+            if has_bone {
+                "1. Предложить косточку"
+            } else {
+                "1. Позвать собаку"
+            },
+            "2. Осмотреть собаку",
+        ),
+
+        _ => (
+            [
+                "Перед выходом сидит знакомая овчарка.",
+                "На этот раз она не приближается к вам.",
+                "Она не отводит от вас взгляда.",
+            ],
+            "1. Попросить её отойти",
+            "2. Присмотреться",
+        ),
+    };
+
+    // Оформление диалога
+    println!("\n╔{}╗", "═".repeat(72));
+    println!("║ \x1B[93m{:^70}\x1B[0m ║", "СОБАКА");
+    println!("╠{}╣", "═".repeat(72));
+
+    for line in description {
+        println!("║ {:<70} ║", line);
+    }
+
+    println!("╠{}╦{}╣", "═".repeat(35), "═".repeat(36));
+
+    println!(
+        "║ {:<33} ║ {:<34} ║",
+        first_answer,
+        second_answer
+    );
+
+    println!("╚{}╩{}╝", "═".repeat(35), "═".repeat(36));
+    println!("Ваш выбор (1 или 2):");
+
+    let mut answer = String::new();
+
+    if io::stdin().read_line(&mut answer).expect("Ошибка ввода") == 0 {
+        return true;
+    }
+
+    // Реакция собаки на выбор игрока
+    let response = match (stage, answer.trim()) {
+        (1, "1") => "Собака подходит к вам.",
+        (1, "2") => "Собака спокойно наблюдает за вами.",
+
+        (2, "1") if has_bone => "Собака не обращает внимания на косточку.",
+        (2, "1") => "Собака поворачивает голову, но не лает.",
+        (2, "2") => "Собака продолжает смотреть вам в глаза.",
+
+        (3, "1") => "Собака не реагирует на ваши слова.",
+        (3, "2") => "Вы замечаете, что она даже не моргает.",
+
+        _ => {
+            player.add_event("Выберите 1 или 2.", "93");
+            return true;
+        }
+    };
+
+    player.add_event(response, "0");
+
+    // После каждой встречи собака меняет местоположение
+    match stage {
+        1 => {
+            player.level.monsters[index].x = 11;
+            player.level.monsters[index].y = 11;
+
+            player.add_event(
+                "Собака скрылась из виду.",
+                "93",
+            );
+        }
+
+        2 => {
+            player.level.monsters[index].x = 15;
+            player.level.monsters[index].y = 2;
+
+            player.add_event(
+                "Собака уходит вглубь подземелья.",
+                "93",
+            );
+        }
+
+        3 => {
+            player.level.monsters[index].kind =
+                monster::MonsterKind::Impostor;
+
+            player.level.monsters[index].name = "Подражатель";
+            player.level.monsters[index].chasing = true;
+
+            player.add_event(
+                "Силуэт собаки начинает меняться.",
+                "91",
+            );
+
+            player.add_event(
+                "Перед вами Подражатель. Приготовьтесь к бою!",
+                "91",
+            );
+        }
+
+        _ => {}
+    }
+
+    true
+}
+
+// ДОБАВЛЕНО: 17.12.26 финальный экран победы
+fn print_victory(player: &Player) {
+    let border = "═".repeat(70);
+    let gold = "38;2;223;183;76";
+
+    println!("\n╔{}╗", border);
+    println!("║\x1B[{}m{:^70}\x1B[0m║", gold, "П О Б Е Д А");
+    println!("╠{}╣", border);
+
+    // Золотая дверь
+    for line in [
+        "",
+        "╔═══════════════╗",
+        "║ ┌─────┬─────┐ ║",
+        "║ │  ◆  │  ◆  │ ║",
+        "║ │     │     │ ║",
+        "║ ├─────┼─────┤ ║",
+        "║ │    ●│●    │ ║",
+        "║ │     │     │ ║",
+        "║ │  ◇  │  ◇  │ ║",
+        "║ └─────┴─────┘ ║",
+        "╚═══════════════╝",
+        "",
+    ] {
+        println!("║\x1B[{}m{:^70}\x1B[0m║", gold, line);
+    }
+
+    println!("║{:^70}║", "Золотая дверь открыта.");
+    println!("║{:^70}║", "Подземелье осталось позади.");
+    println!("║{:^70}║", "");
+
+    println!("╠{}╣", border);
+
+    println!("║ {:<68} ║", "Уровни пройдены: 5/5");
+
+    if player.level.monsters.iter().any(|monster|
+        monster.kind == monster::MonsterKind::Impostor
+        && monster.health == 0
+    ) {
+        println!("║ \x1B[92m{:<68}\x1B[0m ║", "Подражатель: повержен");
+    }
+
+    let health = format!(
+        "Здоровье: {}/{}",
+        player.health(),
+        player::MAX_HEALTH,
+    );
+
+    println!("║ {:<68} ║", health);
+
+    println!("╠{}╣", border);
+    println!("║\x1B[{}m{:^70}\x1B[0m║", gold, "ВЫ ВЫЖИЛИ!");
+    println!("╚{}╝", border);
+}
+
+// ДОБАВЛЕНО: 17.12.26 финальный экран поражения
+fn print_defeat(player: &Player) {
+    let border = "═".repeat(70);
+
+    println!("\n╔{}╗", border);
+    println!("║\x1B[91m{:^70}\x1B[0m║", "П О Р А Ж Е Н И Е");
+    println!("╠{}╣", border);
+
+    // Рисунок разбитого сердца
+    for line in [
+        "",
+        "..RRR....RRR..",
+        ".RRRRR..RRRRR.",
+        "RRRRRR.RRRRRRR",
+        "RRRRR.RRRRRRRR",
+        "RRRRRR.RRRRRRR",
+        ".RRRRRR.RRRRR.",
+        "..RRRR.RRRRR..",
+        "...RRRR.RRR...",
+        "....RR.RRR....",
+        ".....R.RR.....",
+        "......R.......",
+        "",
+    ] {
+        let picture = line.replace("R", "█").replace(".", " ");
+
+        println!("║\x1B[91m{:^70}\x1B[0m║", picture);
+    }
+
+    println!("║\x1B[91m{:^70}\x1B[0m║", "ВЫ ПОГИБЛИ!");
+    println!("║{:^70}║", "Подземелье не отпустило вас...");
+    println!("║{:^70}║", "");
+
+    println!("╠{}╣", border);
+
+    let level = format!(
+        "Текущий уровень: {} — {}",
+        player.level.number,
+        player.level.name
+    );
+
+    let completed = format!(
+        "Уровни пройдены: {}/5",
+        player.level.number.saturating_sub(1)
+    );
+
+    let health = format!(
+        "Здоровье: {}/{}",
+        player.health(),
+        player::MAX_HEALTH
+    );
+
+    println!("║ {:<68} ║", level);
+    println!("║ {:<68} ║", completed);
+    println!("║ \x1B[91m{:<68}\x1B[0m ║", health);
+
+    println!("╚{}╝", border);
+}
+
 fn main() {
     println!("ПОДЗЕМЕЛЬЕ");
 
     // пункт 3 игрок
     let first_level = levels::get_level(1).expect("Первый уровень не найден");
     let mut player = Player::new(first_level);
-    
-    player.add_item(item::Item::Medkit);
     
     println!("Найдите зелёную дверь выхода (X) и ключ от неё!");
     println!("Карта открывается постепенно, по мере того как вы идёте по подземелью.");
@@ -122,9 +389,14 @@ fn main() {
     // пункт 1 ввод и вывод
     loop {
         // ДОБАВЛЕНО: 14.12.26 проверка смерти игрока
+        // ИСПРАВЛЕНО: 17.12.26 отдельный экран поражения
         if player.health() == 0 {
-            println!("\n\x1B[91mВЫ ПОГИБЛИ!\x1B[0m");
-            println!("Подземелье не отпустило вас...");
+            print_defeat(&player);
+            
+            println!("\nНажмите Enter для завершения игры...");
+
+            let mut input = String::new();
+            io::stdin().read_line(&mut input).expect("Ошибка ввода");
             break;
         }
 
@@ -169,10 +441,18 @@ fn main() {
             }
             
              // ИСПРАВЛЕНО: 18.11.26 лимит на карту убран, теперь видна только исследованная часть
+             // ИСПРАВЛЕНО: 17.12.26 просмотр карты до нажатия Enter
              "M" | "m" | "Ь" | "ь" => {
                 print_map(&player);
+                println!("\n\x1B[95mНажмите Enter, чтобы продолжить...\x1B[0m");
+                
+                let mut input = String::new();
+                if io::stdin().read_line(&mut input).expect("Ошибка ввода") == 0 {
+                    break;
+                }
                 None
             }
+
             // ДОБАВЛЕНО: 08.12.26 просмотр инвентаря по клавише I
             // УБРАНО% 14.12.26 инвентарь видео справа от кадра, а полный список предметов доступен через U
 
@@ -224,7 +504,9 @@ fn main() {
             // ДОБАВЛЕНО: 09.12.26 чтение надписей на стенах
             // ИСПРАВЛЕНО: 16.12.26 чтение надписей и разговор с призраком
             "P" | "p" | "З" | "з" => {
-                if !talk_to_ghost(&mut player) {
+                if !talk_to_impostor(&mut player)
+                && !talk_to_ghost(&mut player)
+                {
                     let (x, y) = player.cell_at(1, 0);
                     
                     if player.block_ahead() == Block::Wall {
@@ -397,8 +679,16 @@ fn main() {
                     break;
                 }
                 player.load_level(next_level);
+
             } else {
-                println!("\nВы нашли выход! Все пять уровней пройдены. Победа!");
+                // ИСПРАВЛЕНО: 17.12.26 финальный экран победы
+                print_victory(&player);
+
+                println!("\nНажмите Enter для завершения игры...");
+
+                let mut input = String::new();
+                io::stdin().read_line(&mut input).expect("Ошибка ввода");
+
                 break;
             }
         }

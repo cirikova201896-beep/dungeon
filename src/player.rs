@@ -366,7 +366,10 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             }
 
             // ДОБАВЛЕНО: 16.12.26 спокойный призрак не нападает первым
-            if monster.kind == crate::monster::MonsterKind::Ghost {
+            // ИСПРАВЛЕНО: 17.12.26 мирные существа не преследуют игрока
+            if monster.kind == crate::monster::MonsterKind::Ghost
+            || monster.kind == crate::monster::MonsterKind::DisguisedImpostor
+            {
                 continue;
             }
 
@@ -525,6 +528,15 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                 return;
             }
         };
+
+        // ДОБАВЛЕНО: 17.12.26 собака пока не проявляет агрессии
+        if self.level.monsters[index].kind == crate::monster::MonsterKind::DisguisedImpostor {
+            self.add_event(
+                "Собака не проявляет агрессии.",
+                "93",
+            );
+            return;
+        }
 
         // ДОБАВЛЕНО: 16.12.26 призрак становится враждебным при нападении
         if self.level.monsters[index].kind == crate::monster::MonsterKind::Ghost {

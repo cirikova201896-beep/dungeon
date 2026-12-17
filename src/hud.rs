@@ -24,7 +24,11 @@ fn map_symbol(player: &Player, x: usize, y: usize) -> char {
     }
 
     // ДОБАВЛЕНО: 14.12.26 живые монстры на мини-карте
-    if player.level.monster_index(x as isize, y as isize).is_some() {
+    // ИСПРАВЛЕНО: 17.12.26 отдельный символ мирной собаки
+    if let Some(index) = player.level.monster_index(x as isize, y as isize) {
+        if player.level.monsters[index].kind == crate::monster::MonsterKind::DisguisedImpostor {
+            return 'D';
+        }
         return 'M';
     }
 

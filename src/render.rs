@@ -240,52 +240,130 @@ Position::E => {
 // пункт 4.4 вывод карты подземелья
 // ИСПРАВЛЕНО: 28.10.26 вынесено в отдельную функцию, чтобы main был короче
 // ИСПРАВЛЕНО: 07.12.26 убрала накопление строки при выводе карты
+// ИСПРАВЛЕНО: 17.12.26 оформление полной карты подземелья
 pub fn print_map(player: &Player) {
-    println!("\nКарта подземелья (▒ - не исследовано, * - предмет, + - дверь, / - открытая дверь, ! - запертая дверь, C - сундук, c - пустой сундук, X - выход, M - монстр, 1-4 - двери головоломки:");
+    let map_width = player.level.width * 2 + 1;
+    let legend_width = 34;
+    let full_width = map_width + legend_width + 1;
 
-    // ИСПРАВЛЕНО: 01.12.26 выводим карту текущего уровня с её размерами
-    // Строки идут сверху вниз (Y = height - 1 сверху, Y = 0 снизу)
-    for row in (0..player.level.height).rev() {
-        for col in 0..player.level.width {
-            if col == player.x && row == player.y {
-                print!("{} ", player.symbol());
-            } else if !player.seen[row][col] {
-                // ДОБАВЛЕНО: 18.11.26 клетки, где игрок ещё не был, закрыты решёткой
-                print!("▒ ");
+    // Обозначения и цвета клеток карты
+    let legend = [
+        ("^ v < >", "96", "Игрок"),
+        ("▒", "90", "Не исследовано"),
+        ("#", "97", "Стена"),
+        (".", "37", "Проход"),
+        ("*", "93", "Предмет"),
+        ("*", "92", "Ключ выхода"),
+        ("+", "37", "Дверь"),
+        ("/", "37", "Открытая дверь"),
+        ("!", "91", "Запертая дверь"),
+        ("C / c", "93", "Сундук / пустой"),
+        ("M", "91", "Монстр"),
+        ("X", "92", "Выход"),
+        ("1-4", "95", "Двери головоломки"),
+    ];
 
-            // ДОБАВЛЕНО: 08.12.26 предметы в исследованных клетках
-            // ИСПРАВЛЕНО: 09.12.26 ключ выхода отмечен зелёным
-            // ДОБАВЛЕНО: 14.12.26 живые монстры на полной карте
-            } else if player.level.monster_index(col as isize, row as isize).is_some() {
-                print!("\x1B[91mM\x1B[0m ");
-            } else if let Some(item) = player.level.item_at(col, row) {
-                match item {
-                    Item::ExitKey(_) => print!("\x1B[92m*\x1B[0m "),
-                    _ => print!("\x1B[93m*\x1B[0m "),
-                }
-            } else {
-                // ИСПРАВЛЕНО: 14.10.26 отрисовка через match по enum Block, а не через as_bytes
-                // ДОБАВЛЕНО: 18.11.26 выход на карте тоже зелёный
-                // ИСПРАВЛЕНО: 07.12.26 цвет выхода зависит от блока, а не символа
-                match player.block_at(col as isize, row as isize) {
-                    Block::Wall => print!("# "),
-                    Block::Floor => print!(". "),
-                    Block::Exit | Block::LockedExit => print!("\x1B[92mX\x1B[0m "), // ИСПРАВЛЕНО: 09.12.26 оба состояния выхода отмечены зелёным
-                    Block::Door => print!("+ "),
-                    Block::OpenDoor => print!("/ "),
-                    Block::PuzzleDoor(number) => print!("{} ", number), // ДОБАВЛЕНО: 09.12.26 номера дверей головоломки на карте
+    let rows = player.level.height.max(legend.len() + 1);
+    let top_padding = (rows - player.level.height) / 2;
 
-                    // ДОБАВЛЕНО: 08.12.26 запертая дверь на карте красного цвета
-                    Block::LockedDoor => print!("\x1B[91m!\x1B[0m "),
+    let map_border = "═".repeat(map_width);
+    let legend_border = "═".repeat(legend_width);
+    let full_border = "═".repeat(full_width);
 
-                    // ДОБАВЛЕНО: 08.12.26 закрытые и открытые сундуки на карте
-                    Block::Chest(_) => print!("\x1B[93mC\x1B[0m "),
-                    Block::OpenChest => print!("c "),
+    // Заголовок карты
+    println!("\n╔{}╗", full_border);
+
+    println!(
+        "║\x1B[93m{:^width$}\x1B[0m║",
+        "КАРТА ПОДЗЕМЕЛЬЯ",
+        width = full_width
+    );
+
+    let title = format!(
+        "УРОВЕНЬ {} – {}",
+        player.level.number,
+        player.level.name
+    );
+
+    println!("║{:^width$}║", title, width = full_width);
+    println!("╠{}╦{}╣", map_border, legend_border);
+
+    for line in 0..rows {
+        print!("║ ");
+
+        // Карта текущего уровня
+        if line >= top_padding
+            && line < top_padding + player.level.height
+        {
+            let row = player.level.height - 1
+                - (line - top_padding);
+
+            for col in 0..player.level.width {
+                if col == player.x && row == player.y {
+                    print!("\x1B[96m{}\x1B[0m ", player.symbol());
+                } else if !player.seen[row][col] {
+                    print!("\x1B[90m▒\x1B[0m ");
+                } else if player.level.monster_index(
+                    col as isize, row as isize
+                ).is_some() {
+                    print!("\x1B[91mM\x1B[0m ");
+                } else if let Some(item) = player.level.item_at(col, row) {
+                    match item {
+                        Item::ExitKey(_) => print!("\x1B[92m*\x1B[0m "),
+                        _ => print!("\x1B[93m*\x1B[0m "),
+                    }
+                } else {
+                    match player.block_at(col as isize, row as isize) {
+                        Block::Wall => print!("\x1B[97m#\x1B[0m "),
+                        Block::Floor => print!("\x1B[37m.\x1B[0m "),
+                        Block::Exit | Block::LockedExit => {
+                            print!("\x1B[92mX\x1B[0m ");
+                        }
+                        Block::Door => print!("+ "),
+                        Block::OpenDoor => print!("/ "),
+                        Block::LockedDoor => print!("\x1B[91m!\x1B[0m "),
+                        Block::Chest(_) => print!("\x1B[93mC\x1B[0m "),
+                        Block::OpenChest => print!("\x1B[93mc\x1B[0m "),
+                        Block::PuzzleDoor(number) => {
+                            print!("\x1B[95m{}\x1B[0m ", number);
+                        }
+                    }
                 }
             }
+        } else {
+            print!("{}", " ".repeat(player.level.width * 2));
         }
-        println!();
+
+        print!("║");
+
+        // Обозначения справа от карты
+        if line == 0 {
+            println!(
+                " \x1B[93m{:^32}\x1B[0m ║",
+                "ОБОЗНАЧЕНИЯ"
+            );
+        } else if let Some((symbol, color, label)) = legend.get(line - 1) {
+            println!(
+                " \x1B[{}m{:<7}\x1B[0m {:<24} ║",
+                color, symbol, label
+            );
+        } else {
+            println!("{}║", " ".repeat(legend_width));
+        }
     }
+
+    println!("╠{}╩{}╣", map_border, legend_border);
+
+    // Координаты игрока внизу карты
+    let coordinates = format!(
+        "X = {} | Y = {} | {}",
+        player.x,
+        player.y,
+        player.direction()
+    );
+
+    println!("║{:^width$}║", coordinates, width = full_width);
+    println!("╚{}╝", full_border);
 }
 
 // пункт 4.1 координаты игрока
@@ -304,7 +382,7 @@ fn print_coordinates(player: &Player) {
 // ИСПРАВЛЕНО: 18.11.26 карта больше не выводится каждый ход, только по команде M
 pub fn show(player: &Player) {
     // ДОБАВЛЕНО: 01.12.26 номер и название текущего уровня
-    println!("\nУРОВЕНЬ {} — {} ({}х{})", player.level.number,
+    println!("\nУРОВЕНЬ {} – {} ({}х{})", player.level.number,
         player.level.name, player.level.width, player.level.height);
     print_coordinates(player);
 
@@ -334,7 +412,17 @@ pub fn show(player: &Player) {
     if let Some(index) = player.level.monster_index(x, y) {
         let monster = &player.level.monsters[index];
 
-        if monster.kind == crate::monster::MonsterKind::Ghost {
+        if monster.kind == crate::monster::MonsterKind::DisguisedImpostor {
+            hud::print_event_line(
+                "Перед вами собака. Она спокойно смотрит на вас.",
+                "93",
+            );
+            
+            hud::print_event_line(
+                "Нажмите P/З, чтобы взаимодействовать.",
+                "95",
+            );
+        } else if monster.kind == crate::monster::MonsterKind::Ghost {
             hud::print_event_line(
                 "Перед вами призрачный страж. Он не проявляет агрессии.",
                 "96",
