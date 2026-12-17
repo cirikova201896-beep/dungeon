@@ -372,7 +372,7 @@ fn print_wall_hint(player: &Player) {
         if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
             if puzzle::wall_mark(player.level.number, x, y).is_some() {
                 hud::print_event_line(
-                    "Вы заметили странную надпись и следы когтей на стене...",
+                   "На стене виднеется странная надпись.",
                     "91",
                 );
                 hud::print_event_line(
