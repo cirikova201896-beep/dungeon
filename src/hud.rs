@@ -1,12 +1,12 @@
 use crate::block::Block;
-use crate::player::{Player, MAX_HEALTH};
 use crate::item_view;
+use crate::player::{MAX_HEALTH, Player};
 
-// ДОБАВЛЕНО: 10.12.26 размеры боковой панели
+// размеры боковой панели
 const MAP_SIZE: usize = 7;
 const PANEL_WIDTH: usize = 46;
 
-// ДОБАВЛЕНО: 10.12.26 символ клетки на мини-карте
+// символ клетки на мини-карте
 fn map_symbol(player: &Player, x: usize, y: usize) -> char {
     // Клетки за пределами карты
     if x >= player.level.width || y >= player.level.height {
@@ -23,8 +23,8 @@ fn map_symbol(player: &Player, x: usize, y: usize) -> char {
         return '▒';
     }
 
-    // ДОБАВЛЕНО: 14.12.26 живые монстры на мини-карте
-    // ИСПРАВЛЕНО: 17.12.26 отдельный символ мирной собаки
+    // живые монстры на мини-карте
+    // отдельный символ мирной собаки
     if let Some(index) = player.level.monster_index(x as isize, y as isize) {
         if player.level.monsters[index].kind == crate::monster::MonsterKind::DisguisedImpostor {
             return 'D';
@@ -32,7 +32,7 @@ fn map_symbol(player: &Player, x: usize, y: usize) -> char {
         return 'M';
     }
 
-    // ДОБАВЛЕНО: 17.12.26 Боня на мини-карте
+    // Боня на мини-карте
     if crate::bonya::is_at(player, x as isize, y as isize) {
         return 'B';
     }
@@ -62,7 +62,7 @@ fn map_symbol(player: &Player, x: usize, y: usize) -> char {
     }
 }
 
-// ДОБАВЛЕНО: 10.12.26 создание боковой панели
+// создание боковой панели
 pub fn build_panel(player: &Player) -> Vec<String> {
     let mut panel = Vec::new();
 
@@ -70,10 +70,10 @@ pub fn build_panel(player: &Player) -> Vec<String> {
 
     panel.push(format!("╔{}╗", border));
 
-    // ДОБАВЛЕНО: 14.12.26 отображение здоровья в виде сердечек
+    // отображение здоровья в виде сердечек
     let full_hearts = "\u{2764}\u{FE0E} ".repeat(player.health());
     let empty_hearts = "\u{2764}\u{FE0E} ".repeat(MAX_HEALTH - player.health());
-    
+
     panel.push(format!(
         "║ ЗДОРОВЬЕ: \x1B[91m{}\x1B[90m{}\x1B[0m{}/{}{:22}║",
         full_hearts,
@@ -85,17 +85,17 @@ pub fn build_panel(player: &Player) -> Vec<String> {
 
     panel.push(format!("╠{}╣", border));
 
-    panel.push(format!(
-        "║ {:<15} │ {:<26} ║",
-        "МИНИ-КАРТА",
-        "ИНВЕНТАРЬ"
-    ));
+    panel.push(format!("║ {:<15} │ {:<26} ║", "МИНИ-КАРТА", "ИНВЕНТАРЬ"));
 
     // Начальные координаты участка мини-карты
-    let left = player.x.saturating_sub(3)
+    let left = player
+        .x
+        .saturating_sub(3)
         .min(player.level.width.saturating_sub(MAP_SIZE));
 
-    let bottom = player.y.saturating_sub(3)
+    let bottom = player
+        .y
+        .saturating_sub(3)
         .min(player.level.height.saturating_sub(MAP_SIZE));
 
     let inventory = player.inventory();
@@ -134,28 +134,25 @@ pub fn build_panel(player: &Player) -> Vec<String> {
 
     panel.push(format!("╠{}╣", border));
 
-    // ИСПРАВЛЕНО: 14.12.26 место для оружия и компаньона
-    // ДОБАВЛЕНО: 14.12.26 отображение экипированного оружия
+    // место для оружия и компаньона
+    // отображение экипированного оружия
     let weapon_text = match player.weapon() {
-        Some(weapon) => format!(
-            "ОРУЖИЕ: {} | Урон: {}",
-            weapon, weapon.damage()
-        ),
+        Some(weapon) => format!("ОРУЖИЕ: {} | Урон: {}", weapon, weapon.damage()),
         None => String::from("ОРУЖИЕ: не в руках"),
     };
-    
+
     panel.push(format!("║ {:<44} ║", weapon_text));
     panel.push(format!("╚{}╝", border));
 
-    // ДОБАВЛЕНО: 14.12.26 отдельная рамка управления
+    // отдельная рамка управления
     let controls_border = "═".repeat(24);
 
     let mut controls = vec![
-    format!("╔{}╗", controls_border),
-    format!("║ \x1B[93m{:^22}\x1B[0m ║", "УПРАВЛЕНИЕ"),
+        format!("╔{}╗", controls_border),
+        format!("║ \x1B[93m{:^22}\x1B[0m ║", "УПРАВЛЕНИЕ"),
     ];
-    
-    // ИСПРАВЛЕНО: 14.12.26 добавлена команда атаки
+
+    // добавлена команда атаки
     for (key, action) in [
         ("W/Ц S/Ы", "Вперёд/назад"),
         ("A/Ф D/В", "Повороты"),
@@ -168,29 +165,23 @@ pub fn build_panel(player: &Player) -> Vec<String> {
         ("H/Р", "Достать/убрать"),
         ("F/А", "Атаковать"),
         ("G/П", "Выбросить"),
-        ] {
-            if key.chars().count() > 3 {
-                controls.push(format!(
-                    "║ \x1B[93m{:<7}\x1B[0m - {:<12} ║",
-                    key, action
-                ));
-            } else {
-                controls.push(format!(
-                    "║ \x1B[93m{:<3}\x1B[0m - {:<16} ║",
-                    key, action
-                ));
-            }
+    ] {
+        if key.chars().count() > 3 {
+            controls.push(format!("║ \x1B[93m{:<7}\x1B[0m - {:<12} ║", key, action));
+        } else {
+            controls.push(format!("║ \x1B[93m{:<3}\x1B[0m - {:<16} ║", key, action));
         }
-        controls.push(format!("╚{}╝", controls_border));
-        // Соединяем строки двух панелей
-        for (line, control) in panel.iter_mut().zip(controls.iter()) {
-            line.push_str("    ");
-            line.push_str(control);
-        }
-        panel
     }
+    controls.push(format!("╚{}╝", controls_border));
+    // Соединяем строки двух панелей
+    for (line, control) in panel.iter_mut().zip(controls.iter()) {
+        line.push_str("    ");
+        line.push_str(control);
+    }
+    panel
+}
 
-    // ДОБАВЛЕНО: 14.12.26 журнал событий под игровыми окнами
+// журнал событий под игровыми окнами
 pub fn print_events(player: &Player) {
     let border = "═".repeat(106);
 
@@ -220,4 +211,119 @@ pub fn print_event_line(message: &str, color: &str) {
 // Нижняя граница журнала
 pub fn finish_events() {
     println!("╚{}╝", "═".repeat(106));
+}
+
+// финальный экран победы
+pub fn print_victory(player: &Player) {
+    let border = "═".repeat(70);
+    let gold = "38;2;223;183;76";
+
+    println!("\n╔{}╗", border);
+    println!("║\x1B[{}m{:^70}\x1B[0m║", gold, "П О Б Е Д А");
+    println!("╠{}╣", border);
+
+    // Золотая дверь
+    for line in [
+        "",
+        "╔═══════════════╗",
+        "║ ┌─────┬─────┐ ║",
+        "║ │  ◆  │  ◆  │ ║",
+        "║ │     │     │ ║",
+        "║ ├─────┼─────┤ ║",
+        "║ │    ●│●    │ ║",
+        "║ │     │     │ ║",
+        "║ │  ◇  │  ◇  │ ║",
+        "║ └─────┴─────┘ ║",
+        "╚═══════════════╝",
+        "",
+    ] {
+        println!("║\x1B[{}m{:^70}\x1B[0m║", gold, line);
+    }
+
+    println!("║{:^70}║", "Золотая дверь открыта.");
+    println!("║{:^70}║", "Подземелье осталось позади.");
+    println!("║{:^70}║", "");
+
+    println!("╠{}╣", border);
+
+    println!("║ {:<68} ║", "Уровни пройдены: 5/5");
+
+    if player
+        .level
+        .monsters
+        .iter()
+        .any(|monster| monster.kind == crate::monster::MonsterKind::Impostor && monster.health == 0)
+    {
+        println!("║ \x1B[92m{:<68}\x1B[0m ║", "Подражатель: повержен");
+    }
+
+    let health = format!("Здоровье: {}/{}", player.health(), MAX_HEALTH);
+
+    println!("║ {:<68} ║", health);
+
+    // Боня в финале игры
+    if player.bonya.joined {
+        println!(
+            "║ \x1B[92m{:<68}\x1B[0m ║",
+            "Боня выбралась из подземелья вместе с вами."
+        );
+    }
+
+    println!("╠{}╣", border);
+    println!("║\x1B[{}m{:^70}\x1B[0m║", gold, "ВЫ ВЫЖИЛИ!");
+    println!("╚{}╝", border);
+}
+
+// финальный экран поражения
+pub fn print_defeat(player: &Player) {
+    let border = "═".repeat(70);
+
+    println!("\n╔{}╗", border);
+    println!("║\x1B[91m{:^70}\x1B[0m║", "П О Р А Ж Е Н И Е");
+    println!("╠{}╣", border);
+
+    // Рисунок разбитого сердца
+    for line in [
+        "",
+        "..RRR....RRR..",
+        ".RRRRR..RRRRR.",
+        "RRRRRR.RRRRRRR",
+        "RRRRR.RRRRRRRR",
+        "RRRRRR.RRRRRRR",
+        ".RRRRRR.RRRRR.",
+        "..RRRR.RRRRR..",
+        "...RRRR.RRR...",
+        "....RR.RRR....",
+        ".....R.RR.....",
+        "......R.......",
+        "",
+    ] {
+        let picture = line.replace("R", "█").replace(".", " ");
+
+        println!("║\x1B[91m{:^70}\x1B[0m║", picture);
+    }
+
+    println!("║\x1B[91m{:^70}\x1B[0m║", "ВЫ ПОГИБЛИ!");
+    println!("║{:^70}║", "Подземелье не отпустило вас...");
+    println!("║{:^70}║", "");
+
+    println!("╠{}╣", border);
+
+    let level = format!(
+        "Текущий уровень: {} — {}",
+        player.level.number, player.level.name
+    );
+
+    let completed = format!(
+        "Уровни пройдены: {}/5",
+        player.level.number.saturating_sub(1)
+    );
+
+    let health = format!("Здоровье: {}/{}", player.health(), MAX_HEALTH);
+
+    println!("║ {:<68} ║", level);
+    println!("║ {:<68} ║", completed);
+    println!("║ \x1B[91m{:<68}\x1B[0m ║", health);
+
+    println!("╚{}╝", border);
 }

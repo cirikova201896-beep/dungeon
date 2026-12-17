@@ -1,15 +1,13 @@
 use crate::block::Block;
-use crate::levels::Level; // ДОБАВЛЕНО: 01.12.26 структура уровня подземелья
-use std::fmt;
 use crate::item::Item;
+use crate::levels::Level; // структура уровня подземелья
+use std::fmt;
 
-// ДОБАВЛЕНО: 14.12.26 макс. здоровье игрока
+// макс. здоровье игрока
 
-pub const MAX_HEALTH: usize =5;
+pub const MAX_HEALTH: usize = 5;
 
-// ИЗМЕНЕНО: 07.12.26 вынесла игрока и его методы в отдельный файл
-
-// ЗАМЕЧАНИЕ 3: "Через типаж в derive" ИСПРАВЛЕНО: 14.10.26
+// вынесла игрока и его методы в отдельный файл
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Direction {
     North,
@@ -18,7 +16,7 @@ pub enum Direction {
     West,
 }
 
-// ДОБАВЛЕНО: 07.12.26 вывод направления через Display
+// вывод направления через Display
 impl fmt::Display for Direction {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name = match self {
@@ -32,18 +30,17 @@ impl fmt::Display for Direction {
 }
 
 // !!!!!!!!! ИСПРАВЛЕНО: 01.12.26 get_block перенесён в levels.rs!! теперь блок берём из текущей карты, а не только из MAZE.
-// УБРАНО: 07.12.26 старый закомментированный get_block
-// ДОБАВЛЕНО: 18.11.26 результат шага: прошли, упёрлись в стену или в закрытую дверь
+// результат шага: прошли, упёрлись в стену или в закрытую дверь
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Step {
     MovedForward,
     MovedBackward,
     Wall,
     ClosedDoor,
-    LockedDoor, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в запертую дверь
-    Chest, // ДОБАВЛЕНО: 08.12.26 игрок упёрся в сундук
-    LockedExit, // ДОБАВЛЕНО: 09.12.26 игрок упёрся в запертый выход
-    Monster, // ДОБАВЛЕНО: 14.12.26 столкновение с монстром
+    LockedDoor, // игрок упёрся в запертую дверь
+    Chest,      // игрок упёрся в сундук
+    LockedExit, // игрок упёрся в запертый выход
+    Monster,    // столкновение с монстром
 }
 
 // пункт 3 игрок
@@ -52,38 +49,38 @@ pub struct Player {
     pub x: usize,
     pub y: usize,
     direction: Direction,
-    // ДОБАВЛЕНО: 01.12.26 текущий уровень подземелья
+    // текущий уровень подземелья
     pub level: Level,
-    // ДОБАВЛЕНО: 17.12.26 спутник игрока
+    // спутник игрока
     pub bonya: crate::bonya::Bonya,
-    // ДОБАВЛЕНО: 18.11.26 какие клетки карты уже открыты (типо туман войны), индексы [y][x]
-    // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
+    // какие клетки карты уже открыты (типо туман войны), индексы [y][x]
+    // размер зависит от текущей карты
     pub seen: Vec<Vec<bool>>,
 
-    // ДОБАВЛЕНО: 08.12.26 инвентарь игрока, хранит найденные предметы
+    // инвентарь игрока, хранит найденные предметы
     inventory: Vec<Item>,
-    // ДОБАВЛЕНО: 14.12.26 текущее состояние игрока
+    // текущее состояние игрока
     health: usize,
-    weapon: Option<Item>, // ДОБАВЛЕНО: 14.12.26 экипированное оружие
-    weapon_drawn: bool, // ДОБАВЛЕНО: 14.12.26 оружие в руках
-    // ДОБАВЛЕНО: 14.12.26 журнал последних событий
+    weapon: Option<Item>, // экипированное оружие
+    weapon_drawn: bool,   // оружие в руках
+    // журнал последних событий
     events: Vec<(String, &'static str)>,
-    // ДОБАВЛЕНО: 18.11.26 отдельный массив открытых дверей
-    // ИСПРАВЛЕНО: 01.12.26 размер зависит от текущей карты
+    // отдельный массив открытых дверей
+    // размер зависит от текущей карты
     // УБРАНО: 07.12.26 теперь состояние двери хранится в самой карте
 }
 
 // методы игрока (Создание игрока)
 impl Player {
-      // ИСПРАВЛЕНО: 28.10.26  игрок смотрит на восток, там длинный коридор
-    // ИСПРАВЛЕНО: 01.12.26 стартовые координаты и направление берём из уровня
+    // игрок смотрит на восток, там длинный коридор
+    // стартовые координаты и направление берём из уровня
     pub fn new(level: Level) -> Self {
         let mut player = Self {
             x: level.start_x,
             y: level.start_y,
             direction: level.direction,
             seen: vec![vec![false; level.width]; level.height],
-            // ДОБАВЛЕНО: 08.12.26 в начале игры инвентарь пустой
+            // в начале игры инвентарь пустой
             inventory: Vec::new(),
             health: MAX_HEALTH,
             weapon: None,
@@ -97,29 +94,33 @@ impl Player {
         player
     }
 
-    // ДОБАВЛЕНО: 01.12.26 загрузка следующего уровня.
+    // загрузка следующего уровня.
     // Координаты, направление и туман войны меняются для новой карты
-    // ИСПРАВЛЕНО: 07.12.26 состояние дверей хранится в самой карте
+    // состояние дверей хранится в самой карте
     pub fn load_level(&mut self, level: Level) {
         self.x = level.start_x;
         self.y = level.start_y;
         self.direction = level.direction;
         self.seen = vec![vec![false; level.width]; level.height];
         self.level = level;
-        // ДОБАВЛЕНО: 17.12.26 Боня переходит на следующий этаж
+        // Боня переходит на следующий этаж
         self.bonya.position = None;
         self.reveal();
     }
 
-    // ДОБАВЛЕНО: 18.11.26 открывает клетку игрока и 8 клеток вокруг неё,
+    // открывает клетку игрока и 8 клеток вокруг неё,
     // чтобы за нами на карте оставался след из пола и стен коридора
     fn reveal(&mut self) {
         for dy in -1..=1 {
             for dx in -1..=1 {
                 let nx = self.x as isize + dx;
                 let ny = self.y as isize + dy;
-                // ИСПРАВЛЕНО: 01.12.26 проверяем границы текущего уровня
-                if nx >= 0 && ny >= 0 && nx < self.level.width as isize && ny < self.level.height as isize {
+                // проверяем границы текущего уровня
+                if nx >= 0
+                    && ny >= 0
+                    && nx < self.level.width as isize
+                    && ny < self.level.height as isize
+                {
                     self.seen[ny as usize][nx as usize] = true;
                 }
             }
@@ -146,44 +147,41 @@ impl Player {
         )
     }
 
-    // ЗАМЕЧАНИЕ 2: "Всё движения и повороты сократить и упростить"
-    // ИСПРАВЛЕНО: 28.10.26 один метод на все 4 клавиши, и движение теперь идёт относительно взгляда
-    // ИСПРАВЛЕНО: 07.12.26 метод возвращает результат с направлением движения
+    // Общий метод движения игрока
+    // один метод на все 4 клавиши, и движение теперь идёт относительно взгляда
+    // метод возвращает результат с направлением движения
     fn step(&mut self, forward: isize, side: isize, result: Step) -> Step {
         let (new_x, new_y) = self.cell_at(forward, side);
-        
-        // ДОБАВЛЕНО: 14.12.26 монстр не пропускает игрока
+
+        // монстр не пропускает игрока
         if self.level.monster_index(new_x, new_y).is_some() {
             return Step::Monster;
         }
-        // ИСПРАВЛЕНО: 18.11.26 закрытая дверь не пускает, как стена, но сообщение у неё своё
+        // закрытая дверь не пускает, как стена, но сообщение у неё своё
         match self.block_at(new_x, new_y) {
             Block::Wall => return Step::Wall,
-            // ИСПРАВЛЕНО: 08.12.26 запертая дверь тоже не пропускает игрока
+            // запертая дверь тоже не пропускает игрока
             Block::Door => return Step::ClosedDoor,
             Block::LockedDoor => return Step::LockedDoor,
-            Block::LockedExit => return Step::LockedExit, // ДОБАВЛЕНО: 09.12.26 нельзя пройти через запертый выход
-            Block::PuzzleDoor(_) => return Step::ClosedDoor, // ДОБАВЛЕНО: 09.12.26 закрытые двери головоломки не пропускают игрока
+            Block::LockedExit => return Step::LockedExit, // нельзя пройти через запертый выход
+            Block::PuzzleDoor(_) => return Step::ClosedDoor, // закрытые двери головоломки не пропускают игрока
             Block::Chest(_) | Block::OpenChest => return Step::Chest,
             _ => {}
         }
 
-        // ДОБАВЛЕНО: 17.12.26 Боня следует за игроком
+        // Боня следует за игроком
         if self.bonya.joined {
-            self.bonya.position = Some((
-                self.x as isize,
-                self.y as isize,
-            ));
+            self.bonya.position = Some((self.x as isize, self.y as isize));
             self.bonya.sitting = false;
         }
 
         self.x = new_x as usize;
         self.y = new_y as usize;
-        // ДОБАВЛЕНО: 18.11.26 после каждого шага открываем карту вокруг игрока
+        // после каждого шага открываем карту вокруг игрока
         self.reveal();
         result
     }
-    // ИСПРАВЛЕНО: 07.12.26 отдельные методы движения по замечанию препода
+    // отдельные методы движения по замечанию препода
     // Движение вперёд
     pub fn move_forward(&mut self) -> Step {
         self.step(1, 0, Step::MovedForward)
@@ -195,24 +193,24 @@ impl Player {
 
     // УБРАНО: 13.12.26 методы движения влево и вправо и теперь A и D отвечают за повороты
 
-    // ДОБАВЛЕНО: 18.11.26 блок с учётом открытых дверей
-    // ИСПРАВЛЕНО: 07.12.26 состояние двери берём сразу из карты
+    // блок с учётом открытых дверей
+    // состояние двери берём сразу из карты
     pub fn block_at(&self, x: isize, y: isize) -> Block {
         self.level.get_block(x, y)
     }
 
-    // ДОБАВЛЕНО: 18.11.26 что находится прямо перед игроком
+    // что находится прямо перед игроком
     pub fn block_ahead(&self) -> Block {
         let (x, y) = self.cell_at(1, 0);
         self.block_at(x, y)
     }
 
-    // ДОБАВЛЕНО: 18.11.26 открыть (true) или закрыть (false) дверь прямо перед игроком
-    // ИСПРАВЛЕНО: 07.12.26 меняем блок карты через IndexMut
+    // открыть (true) или закрыть (false) дверь прямо перед игроком
+    // меняем блок карты через IndexMut
     pub fn set_door_ahead(&mut self, open: bool) {
         let (x, y) = self.cell_at(1, 0);
         let block = self.level.get_block(x, y);
-        
+
         if block == Block::Door || block == Block::OpenDoor {
             if open {
                 self.level[(x as usize, y as usize)] = Block::OpenDoor;
@@ -221,7 +219,7 @@ impl Player {
             }
         }
     }
-        // ДОБАВЛЕНО: 08.12.26 открытие запертой двери с помощью ключа
+    // открытие запертой двери с помощью ключа
     pub fn unlock_door_ahead(&mut self) -> bool {
         let (x, y) = self.cell_at(1, 0);
 
@@ -243,37 +241,37 @@ impl Player {
         }
     }
 
-// ДОБАВЛЕНО: 09.12.26 проверка наличия ключа текущего этажа
-pub fn has_exit_key(&self) -> bool {
-    self.inventory.contains(&Item::ExitKey(self.level.number))
-}
-
-// ДОБАВЛЕНО: 09.12.26 открытие выхода ключом текущего уровня
-pub fn unlock_exit_ahead(&mut self) -> bool {
-    let (x, y) = self.cell_at(1, 0);
-
-    // Проверяем, находится ли перед игроком запертый выход
-    // ИСПРАВЛЕНО: 09.12.26 можно открыть обычный выход или правильную дверь головоломки
-    let block = self.block_ahead();
-    
-    if block != Block::LockedExit && block != Block::PuzzleDoor(1) {
-        return false;
+    // проверка наличия ключа текущего этажа
+    pub fn has_exit_key(&self) -> bool {
+        self.inventory.contains(&Item::ExitKey(self.level.number))
     }
 
-    // Ключ должен подходить к текущему уровню
-    let key = Item::ExitKey(self.level.number);
+    // открытие выхода ключом текущего уровня
+    pub fn unlock_exit_ahead(&mut self) -> bool {
+        let (x, y) = self.cell_at(1, 0);
 
-    // Ищем нужный ключ в инвентаре
-    if let Some(index) = self.inventory.iter().position(|&item| item == key) {
-        self.inventory.remove(index);
+        // Проверяем, находится ли перед игроком запертый выход
+        // можно открыть обычный выход или правильную дверь головоломки
+        let block = self.block_ahead();
 
-        // Запертый выход становится доступным для прохода
-        self.level[(x as usize, y as usize)] = Block::Exit;
-        true
-    } else {
-        false
+        if block != Block::LockedExit && block != Block::PuzzleDoor(1) {
+            return false;
+        }
+
+        // Ключ должен подходить к текущему уровню
+        let key = Item::ExitKey(self.level.number);
+
+        // Ищем нужный ключ в инвентаре
+        if let Some(index) = self.inventory.iter().position(|&item| item == key) {
+            self.inventory.remove(index);
+
+            // Запертый выход становится доступным для прохода
+            self.level[(x as usize, y as usize)] = Block::Exit;
+            true
+        } else {
+            false
+        }
     }
-}
 
     // Поворот направо
     pub fn turn_right(&mut self) {
@@ -296,7 +294,7 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
     }
 
     // !!!! Название направления для вывода
-    // ИСПРАВЛЕНО: 07.12.26 название выводится через Display
+    // название выводится через Display
     pub fn direction(&self) -> Direction {
         self.direction
     }
@@ -310,52 +308,47 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             Direction::West => '<',
         }
     }
-    // ДОБАВЛЕНО: 08.12.26 добавление найденного предмета в инвентарь
+    // добавление найденного предмета в инвентарь
     pub fn add_item(&mut self, item: Item) {
         self.inventory.push(item);
     }
 
-    // ДОБАВЛЕНО: 08.12.26 просмотр инвентаря игрока
+    // просмотр инвентаря игрока
     pub fn inventory(&self) -> &[Item] {
         &self.inventory
     }
 
-    // ДОБАВЛЕНО: 14.12.26 добавление события в журнал
+    // добавление события в журнал
     pub fn add_event(&mut self, message: &str, color: &'static str) {
         self.events.push((message.to_string(), color));
-        
+
         if self.events.len() > 3 {
             self.events.remove(0);
         }
     }
-    
+
     // Получение последних событий
     pub fn events(&self) -> &[(String, &'static str)] {
         &self.events
     }
 
-    // ДОБАВЛЕНО: 14.12.26 Получение текущего здоровья игрока
+    // Получение текущего здоровья игрока
     pub fn health(&self) -> usize {
         self.health
     }
 
-    // ДОБАВЛЕНО: 14.12.26 экипировка оружия
+    // экипировка оружия
     pub fn equip_weapon(&mut self, weapon: Item) {
         self.weapon = Some(weapon);
         self.weapon_drawn = true;
     }
-    
+
     // Получение оружия в руках
     pub fn weapon(&self) -> Option<Item> {
-        if self.weapon_drawn {
-            
-            self.weapon
-        } else {
-            None
-        }
+        if self.weapon_drawn { self.weapon } else { None }
     }
-    
-    // ДОБАВЛЕНО: 14.12.26 достать или убрать оружие
+
+    // достать или убрать оружие
     pub fn toggle_weapon(&mut self) -> Option<bool> {
         if self.weapon.is_none() {
             return None;
@@ -365,25 +358,24 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         Some(self.weapon_drawn)
     }
 
-    // ДОБАВЛЕНО: 15.12.26 движение и атака монстров
-    // ИСПРАВЛЕНО: 15.12.26 патрулирование и преследование монстров
+    // движение и атака монстров
+    // патрулирование и преследование монстров
     pub fn update_monsters(&mut self) {
-        
         // Тень первого уровня остаётся неподвижной
         if self.level.number == 1 {
             return;
         }
-        
+
         for index in 0..self.level.monsters.len() {
             let monster = &self.level.monsters[index];
             if monster.health == 0 {
                 continue;
             }
 
-            // ДОБАВЛЕНО: 16.12.26 спокойный призрак не нападает первым
-            // ИСПРАВЛЕНО: 17.12.26 мирные существа не преследуют игрока
+            // спокойный призрак не нападает первым
+            // мирные существа не преследуют игрока
             if monster.kind == crate::monster::MonsterKind::Ghost
-            || monster.kind == crate::monster::MonsterKind::DisguisedImpostor
+                || monster.kind == crate::monster::MonsterKind::DisguisedImpostor
             {
                 continue;
             }
@@ -395,28 +387,17 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             // После обнаружения игрока увеличиваем дальность поиска
             let range = if was_chasing { 6 } else { 3 };
 
-            let next = crate::monster::chase_step(
-                &self.level,
-                monster,
-                (self.x, self.y),
-                range,
-            );
-            
+            let next = crate::monster::chase_step(&self.level, monster, (self.x, self.y), range);
+
             if let Some((x, y)) = next {
                 self.level.monsters[index].chasing = true;
                 self.level.monsters[index].lost_turns = 0;
-                
-                // ИСПРАВЛЕНО: 16.12.26 реакции монстров при обнаружении игрока
+
+                // реакции монстров при обнаружении игрока
                 if !was_chasing {
                     match self.level.number {
-                        2 => self.add_event(
-                            "Оборотень: Р-р-р... Я чую тебя!",
-                            "91",
-                        ),
-                        3 => self.add_event(
-                            "Раздаётся хриплое рычание заражённого пса...",
-                            "91",
-                        ),
+                        2 => self.add_event("Оборотень: Р-р-р... Я чую тебя!", "91"),
+                        3 => self.add_event("Раздаётся хриплое рычание заражённого пса...", "91"),
                         _ => {}
                     }
                 }
@@ -427,31 +408,26 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                         &format!("{} атакует! Вы потеряли {} HP.", name, damage),
                         "91",
                     );
-                    
+
                     if self.health == 0 {
                         break;
                     }
                 } else {
-
-                    // ИСПРАВЛЕНО: 16.12.26 монстры задерживаются перед дверью
+                    // монстры задерживаются перед дверью
                     if (self.level.number == 2 || self.level.number == 3)
-
-                    && self.level.get_block(x as isize, y as isize) == Block::OpenDoor
-                    && !self.level.monsters[index].door_waited
+                        && self.level.get_block(x as isize, y as isize) == Block::OpenDoor
+                        && !self.level.monsters[index].door_waited
                     {
                         self.level.monsters[index].door_waited = true;
-                        self.add_event(
-                            "За спиной слышится тяжёлое дыхание...",
-                            "91",
-                        );
+                        self.add_event("За спиной слышится тяжёлое дыхание...", "91");
                         continue;
                     }
 
-    // Монстр делает один шаг к игроку
-    self.level.monsters[index].door_waited = false;
-    self.level.monsters[index].x = x;
-    self.level.monsters[index].y = y;
-}
+                    // Монстр делает один шаг к игроку
+                    self.level.monsters[index].door_waited = false;
+                    self.level.monsters[index].x = x;
+                    self.level.monsters[index].y = y;
+                }
             } else {
                 self.level.monsters[index].door_waited = false;
                 // Оборотень пытается найти потерянного игрока
@@ -459,35 +435,26 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                     self.level.monsters[index].lost_turns += 1;
                     match self.level.monsters[index].lost_turns {
                         1 => {
-                            self.add_event(
-                                "Оборотень: Р-р-р... Куда ты спрятался?",
-                                "91",
-                            );
+                            self.add_event("Оборотень: Р-р-р... Куда ты спрятался?", "91");
                             continue;
                         }
-                        
+
                         2 => {
-                            self.add_event(
-                                "Оборотень: Я всё равно тебя найду...",
-                                "91",
-                            );
+                            self.add_event("Оборотень: Я всё равно тебя найду...", "91");
                             continue;
                         }
-                        
+
                         _ => {
-                            self.add_event(
-                                "Тяжёлые шаги постепенно стихают...",
-                                "90",
-                            );
+                            self.add_event("Тяжёлые шаги постепенно стихают...", "90");
                         }
                     }
                 }
-                
+
                 // Монстр прекращает преследование
                 self.level.monsters[index].chasing = false;
                 self.level.monsters[index].lost_turns = 0;
-                
-                // ИСПРАВЛЕНО: 16.12.26 патрулирование оборотня и заражённого пса
+
+                // патрулирование оборотня и заражённого пса
                 if self.level.number == 2 || self.level.number == 3 {
                     self.patrol_monster(index);
                 }
@@ -495,12 +462,12 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         }
     }
 
-    // ДОБАВЛЕНО: 15.12.26 патрулирование монстра
+    // патрулирование монстра
     fn patrol_monster(&mut self, index: usize) {
         let monster = &self.level.monsters[index];
         let x = monster.x as isize;
         let y = monster.y as isize;
-        
+
         // Восток, юг, запад, север
         let directions = [(1, 0), (0, -1), (-1, 0), (0, 1)];
         for offset in 0..4 {
@@ -508,11 +475,11 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             let (dx, dy) = directions[direction];
             let nx = x + dx;
             let ny = y + dy;
-            
+
             // Ищем свободную клетку для патрулирования
             if self.level.get_block(nx, ny) == Block::Floor
-            && self.level.monster_index(nx, ny).is_none()
-            && (nx, ny) != (self.x as isize, self.y as isize)
+                && self.level.monster_index(nx, ny).is_none()
+                && (nx, ny) != (self.x as isize, self.y as isize)
             {
                 self.level.monsters[index].x = nx as usize;
                 self.level.monsters[index].y = ny as usize;
@@ -522,7 +489,7 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         }
     }
 
-    // ДОБАВЛЕНО: 14.12.26 атака монстра перед игроком
+    // атака монстра перед игроком
     pub fn attack(&mut self) {
         // Проверяем, есть ли оружие в руках
         let weapon = match self.weapon() {
@@ -544,16 +511,13 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             }
         };
 
-        // ДОБАВЛЕНО: 17.12.26 собака пока не проявляет агрессии
+        // собака пока не проявляет агрессии
         if self.level.monsters[index].kind == crate::monster::MonsterKind::DisguisedImpostor {
-            self.add_event(
-                "Собака не проявляет агрессии.",
-                "93",
-            );
+            self.add_event("Собака не проявляет агрессии.", "93");
             return;
         }
 
-        // ДОБАВЛЕНО: 16.12.26 призрак становится враждебным при нападении
+        // призрак становится враждебным при нападении
         if self.level.monsters[index].kind == crate::monster::MonsterKind::Ghost {
             self.level.monsters[index].kind = crate::monster::MonsterKind::AngryGhost;
             self.add_event("Призрачный страж стал враждебным!", "91");
@@ -562,45 +526,40 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         // Наносим монстру урон
         let monster = &mut self.level.monsters[index];
         let damage = weapon.damage().min(monster.health);
-        
+
         monster.health = monster.health.saturating_sub(damage);
-        
+
         let name = monster.name;
         let health = monster.health;
         let enemy_damage = monster.damage;
-        
+
         self.add_event(
             &format!("Вы нанесли монстру {} урон: {}!", name, damage),
             "93",
         );
-        
+
         // Проверяем, выжил ли монстр
         if health == 0 {
-            self.add_event(
-                &format!("Монстр {} повержен!", name),
-                "92",
-            );
+            self.add_event(&format!("Монстр {} повержен!", name), "92");
         } else {
             // Ответная атака монстра
             self.take_damage(enemy_damage);
-            
+
             self.add_event(
                 &format!("Монстр {} атакует! Вы потеряли {} HP.", name, enemy_damage),
                 "91",
             );
         }
     }
-    
-    // ДОБАВЛЕНО: 14.12.26 получение урона игроком
+
+    // получение урона игроком
     pub fn take_damage(&mut self, damage: usize) {
         self.health = self.health.saturating_sub(damage);
     }
 
-    // ДОБАВЛЕНО: 17.12.26 использование косточки для Бони
+    // использование косточки для Бони
     pub fn take_bone(&mut self) -> bool {
-        if let Some(index) = self.inventory.iter()
-        .position(|item| *item == Item::Bone)
-        {
+        if let Some(index) = self.inventory.iter().position(|item| *item == Item::Bone) {
             self.inventory.remove(index);
             true
         } else {
@@ -608,22 +567,22 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
         }
     }
 
-    // ДОБАВЛЕНО: 14.12.26 восстановление здоровья аптечкой
+    // восстановление здоровья аптечкой
     pub fn use_medkit(&mut self, index: usize) -> bool {
         if self.health == MAX_HEALTH {
             return false;
         }
-        
+
         if self.inventory.get(index) != Some(&Item::Medkit) {
             return false;
         }
-        
+
         self.health = (self.health + 2).min(MAX_HEALTH);
         self.inventory.remove(index);
-    true
-}
+        true
+    }
 
-    // ДОБАВЛЕНО: 15.12.26 выбрасывание предмета из инвентаря
+    // выбрасывание предмета из инвентаря
     pub fn drop_item(&mut self, index: usize) {
         let item = match self.inventory.get(index) {
             Some(item) => *item,
@@ -637,7 +596,7 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             self.add_event("На полу уже лежит предмет!", "93");
             return;
         }
-        
+
         self.inventory.remove(index);
 
         // Если выбросили экипированное оружие, убираем его из рук
@@ -645,21 +604,18 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
             self.weapon = None;
             self.weapon_drawn = false;
         }
-        
-        self.add_event(
-            &format!("Вы выбросили: {}.", item),
-            "93",
-        );
+
+        self.add_event(&format!("Вы выбросили: {}.", item), "93");
     }
 
-    // ДОБАВЛЕНО: 08.12.26 подбор предмета в текущей клетке игрока
+    // подбор предмета в текущей клетке игрока
     pub fn pick_item(&mut self) -> Option<Item> {
         let item = self.level.take_item(self.x, self.y)?;
         self.add_item(item);
         Some(item)
     }
-    
-    // ДОБАВЛЕНО: 08.12.26 открытие сундука перед игроком
+
+    // открытие сундука перед игроком
     pub fn open_chest_ahead(&mut self) -> Option<Item> {
         let (x, y) = self.cell_at(1, 0);
 

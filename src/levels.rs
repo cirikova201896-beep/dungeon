@@ -1,12 +1,13 @@
 use crate::block::Block;
-use crate::player::Direction;
-use std::ops::{Index, IndexMut};
 use crate::item::Item;
 use crate::monster::{Monster, MonsterKind};
+use crate::player::Direction;
+use std::ops::{Index, IndexMut};
 
-// ДОБАВЛЕНО: 01.12.26 пять уровней подземелья с разными размерами карт.
-// ИСПРАВЛЕНО: 07.12.26 все пять карт хранятся здесь
-// Уровень 1: Заброшенные коридоры (7х7).
+// пять уровней подземелья с разными размерами карт.
+// все пять карт хранятся здесь
+// Уровень 1: Заброшенные коридоры (7х7)
+#[rustfmt::skip]
 const LEVEL_1: [[Block; 7]; 7] = [
     // Y = 6 (Верхняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
@@ -15,23 +16,24 @@ const LEVEL_1: [[Block; 7]; 7] = [
     // Y = 4
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
    // Y = 3
-   // ИСПРАВЛЕНО: 08.12.26 первая запертая дверь
+   // первая запертая дверь
     [Block::Wall, Block::Wall, Block::LockedDoor, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
     // Y = 2
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 1
-    // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в нижней части карты
+    // сундук с бинтом в нижней части карты
     [Block::Wall, Block::Chest(Item::Medkit), Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
 
-// Уровень 2: Катакомбы мертвецов (11х11).
+// Уровень 2: Катакомбы мертвецов (11х11)
+#[rustfmt::skip]
 const LEVEL_2: [[Block; 11]; 11] = [
     // Y = 10 (Верхняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
     // Y = 9 (Старт игрока: x=1)
-    // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в дальней комнате
+    // сундук с бинтом в дальней комнате
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Chest(Item::Medkit), Block::Wall],
     // Y = 8
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
@@ -53,7 +55,8 @@ const LEVEL_2: [[Block; 11]; 11] = [
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
 
-// Уровень 3: Ядовитые глубины (15х15).
+// Уровень 3: Ядовитые глубины (15х15)
+#[rustfmt::skip]
 const LEVEL_3: [[Block; 15]; 15] = [
     // Y = 14 (Верхняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
@@ -62,7 +65,7 @@ const LEVEL_3: [[Block; 15]; 15] = [
     // Y = 12
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 11
-    // ДОБАВЛЕНО: 08.12.26 сундук с бинтом
+    // сундук с бинтом
     [Block::Wall, Block::Wall, Block::Chest(Item::Medkit), Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
     // Y = 10
     [Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
@@ -88,7 +91,8 @@ const LEVEL_3: [[Block; 15]; 15] = [
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
 
-// Уровень 4: Обитель призраков (19х21).
+// Уровень 4: Обитель призраков (19х21)
+#[rustfmt::skip]
 const LEVEL_4: [[Block; 19]; 21] = [
     // Y = 20 (Верхняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
@@ -125,31 +129,32 @@ const LEVEL_4: [[Block; 19]; 21] = [
     // Y = 4
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
     // Y = 3
-    // ДОБАВЛЕНО: 08.12.26 сундук с косточкой
+    // сундук с косточкой
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Chest(Item::Bone), Block::Wall, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall],
     // Y = 2
-    // ДОБАВЛЕНО: 09.12.26 три ложные двери
+    // три ложные двери
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::PuzzleDoor(2), Block::Wall, Block::PuzzleDoor(3), Block::Wall, Block::Wall, Block::Wall, Block::PuzzleDoor(4), Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
     // Y = 1 (Выход: x=1)
-    // ДОБАВЛЕНО: 09.12.26 настоящая дверь головоломки
+    // настоящая дверь головоломки
     [Block::Wall, Block::PuzzleDoor(1), Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall],
     // Y = 0 (Нижняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
 
 // пункт 4.1 размеры карты
-// ИСПРАВЛЕНО: 01.12.26 эти размеры относятся только к пятому уровню
-// ИСПРАВЛЕНО: 28.10.26 карта увеличена с 7х6 до 21х15
-// ИСПРАВЛЕНО: 18.11.26 карта увеличена до 25х19 и в неё добавлены комнаты
-// ИСПРАВЛЕНО: 18.11.26 карта переделана (25х29): больше лабиринта, комнаты маленькие, у каждой есть дверь
-// ИЗМЕНЕНО: 07.12.26 перенесла пятую карту из main.rs
+// эти размеры относятся только к пятому уровню
+// карта увеличена с 7х6 до 21х15
+// карта увеличена до 25х19 и в неё добавлены комнаты
+// карта переделана (25х29): больше лабиринта, комнаты маленькие, у каждой есть дверь
+// перенесла пятую карту из main.rs
 const MAP_WIDTH: usize = 25;
 const MAP_HEIGHT: usize = 29;
 
-// ИСПРАВЛЕНО: 28.10.26 карта увеличена с 7х6 до 21х15.
-// ИСПРАВЛЕНО: 18.11.26 карта 25х29: лабиринт и 8 маленьких комнат 3х3.
+// карта увеличена с 7х6 до 21х15.
+// карта 25х29: лабиринт и 8 маленьких комнат 3х3.
 // В каждую комнату ведёт дверь (Block::Door), всего дверей 14.
-// Первая строка - верхняя (Y = 28), последняя - нижняя (Y = 0).
+// Первая строка - верхняя (Y = 28), последняя - нижняя (Y = 0)
+#[rustfmt::skip]
 const MAZE: [[Block; MAP_WIDTH]; MAP_HEIGHT] = [
     // Y = 28 (Верхняя граница карты)
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
@@ -158,7 +163,7 @@ const MAZE: [[Block; MAP_WIDTH]; MAP_HEIGHT] = [
     // Y = 26
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 25 (Старт игрока: x=2, y=25, маленькая комната слева сверху)
-    // ДОБАВЛЕНО: 08.12.26 сундук с бинтом в отдельной комнате
+    // сундук с бинтом в отдельной комнате
     [Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Door, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Chest(Item::Medkit), Block::Floor, Block::Door, Block::Floor, Block::Floor, Block::Floor, Block::Wall, Block::Floor, Block::Wall],
     // Y = 24
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Door, Block::Wall, Block::Floor, Block::Wall, Block::Wall, Block::Wall, Block::Floor, Block::Wall],
@@ -212,7 +217,7 @@ const MAZE: [[Block; MAP_WIDTH]; MAP_HEIGHT] = [
     [Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall, Block::Wall],
 ];
 
-// ДОБАВЛЕНО: 01.12.26 данные одного уровня.
+// данные одного уровня.
 // Vec нужен, потому что размеры карт разные, а структура Level одна на все уровни.
 pub struct Level {
     pub number: usize,
@@ -223,15 +228,21 @@ pub struct Level {
     pub start_x: usize,
     pub start_y: usize,
     pub direction: Direction,
-    // ДОБАВЛЕНО: 08.12.26 предметы на уровне (x, y, предмет)
+    // предметы на уровне (x, y, предмет)
     items: Vec<(usize, usize, Item)>,
-    // ДОБАВЛЕНО: 14.12.26 монстры текущего уровня
+    // монстры текущего уровня
     pub monsters: Vec<Monster>,
 }
 
 impl Level {
     // Создаём уровень. Размеры берём из самой карты.
-    fn new(number: usize, name: &'static str, map: Vec<Vec<Block>>, start_x: usize, start_y: usize) -> Self {
+    fn new(
+        number: usize,
+        name: &'static str,
+        map: Vec<Vec<Block>>,
+        start_x: usize,
+        start_y: usize,
+    ) -> Self {
         let height = map.len();
         let width = map[0].len();
         Self {
@@ -243,10 +254,9 @@ impl Level {
             start_x,
             start_y,
             direction: Direction::East,
-            // ДОБАВЛЕНО: 14.12.26 размещение монстров по уровням
+            // размещение монстров по уровням
             monsters: match number {
-                1 => vec![
-                Monster {
+                1 => vec![Monster {
                     kind: MonsterKind::Shadow,
                     name: "Тень",
                     x: 5,
@@ -257,12 +267,10 @@ impl Level {
                     patrol_direction: 0,
                     door_waited: false,
                     lost_turns: 0,
-                },
-                ],
-                
-                // ДОБАВЛЕНО: 15.12.26 монстры остальных этажей
-                2 => vec![
-                Monster {
+                }],
+
+                // монстры остальных этажей
+                2 => vec![Monster {
                     kind: MonsterKind::Hound,
                     name: "Оборотень",
                     x: 8,
@@ -273,11 +281,9 @@ impl Level {
                     patrol_direction: 0,
                     door_waited: false,
                     lost_turns: 0,
-                },
-                ],
-                
-                3 => vec![
-                Monster {
+                }],
+
+                3 => vec![Monster {
                     kind: MonsterKind::Mutant,
                     name: "Заражённый пёс",
                     x: 10,
@@ -288,11 +294,9 @@ impl Level {
                     patrol_direction: 0,
                     door_waited: false,
                     lost_turns: 0,
-                },
-                ],
+                }],
 
-                4 => vec![
-                Monster {
+                4 => vec![Monster {
                     kind: MonsterKind::Ghost,
                     name: "Призрачный страж",
                     x: 11,
@@ -303,11 +307,9 @@ impl Level {
                     patrol_direction: 0,
                     door_waited: false,
                     lost_turns: 0,
-                },
-                ],
-                
-                5 => vec![
-                Monster {
+                }],
+
+                5 => vec![Monster {
                     kind: MonsterKind::DisguisedImpostor,
                     name: "Собака",
                     x: 3,
@@ -318,39 +320,36 @@ impl Level {
                     patrol_direction: 0,
                     door_waited: false,
                     lost_turns: 0,
-                },
-                ],
+                }],
                 _ => Vec::new(),
             },
-            // ДОБАВЛЕНО: 08.12.26 размещение предметов на карте
-            // ИСПРАВЛЕНО: 08.12.26 предметы распределены по пяти уровням
-            // ДОБАВЛЕНО: 09.12.26 ключи выходов на каждом уровне
+            // размещение предметов на карте
+            // предметы распределены по пяти уровням
+            // ключи выходов на каждом уровне
             items: match number {
                 1 => vec![
-                // ДОБАВЛЕНО: 14.12.26 начальное оружие.
-                (1, 4, Item::WoodenSword),
-                (3, 4, Item::Key),
-                (5, 1, Item::Note(1)),
-                (4, 1, Item::ExitKey(1)),
+                    // начальное оружие.
+                    (1, 4, Item::WoodenSword),
+                    (3, 4, Item::Key),
+                    (5, 1, Item::Note(1)),
+                    (4, 1, Item::ExitKey(1)),
                 ],
                 2 => vec![
-                (1, 1, Item::Note(2)),
-                (9, 7, Item::Bone),
-                (7, 9, Item::ExitKey(2)),
-                (2, 9, Item::IronSword), // ДОБАВЛЕНО: 15.12.26
+                    (1, 1, Item::Note(2)),
+                    (9, 7, Item::Bone),
+                    (7, 9, Item::ExitKey(2)),
+                    (2, 9, Item::IronSword), //
                 ],
-                3 => vec![
-                (9, 9, Item::Note(3)),(7, 3, Item::ExitKey(3)),
-                ],
+                3 => vec![(9, 9, Item::Note(3)), (7, 3, Item::ExitKey(3))],
                 4 => vec![
-                (16, 17, Item::Note(4)),
-                (4, 15, Item::ExitKey(4)),
-                (3, 19, Item::CursedSword), // ДОБАВЛЕНО: 15.12.26
+                    (16, 17, Item::Note(4)),
+                    (4, 15, Item::ExitKey(4)),
+                    (3, 19, Item::CursedSword), //
                 ],
                 5 => vec![
-                (19, 7, Item::Note(5)),
-                (3, 5, Item::Bone),
-                (8, 3, Item::ExitKey(5)),
+                    (19, 7, Item::Note(5)),
+                    (3, 5, Item::Bone),
+                    (8, 3, Item::ExitKey(5)),
                 ],
                 _ => Vec::new(),
             },
@@ -359,7 +358,7 @@ impl Level {
 
     // Блок по координатам. Всё за границей текущей карты считается стеной.
     // !!!! убрать супер и изучить трейт Index и IndexMut
-    // ИСПРАВЛЕНО: 07.12.26 убрала super и добавила обращение через Index
+    // убрала super и добавила обращение через Index
     pub fn get_block(&self, x: isize, y: isize) -> Block {
         if x < 0 || y < 0 || x >= self.width as isize || y >= self.height as isize {
             return Block::Wall;
@@ -367,29 +366,27 @@ impl Level {
         self[(x as usize, y as usize)]
     }
 
-    // ДОБАВЛЕНО: 14.12.26 поиск живого монстра по координатам
+    // поиск живого монстра по координатам
     pub fn monster_index(&self, x: isize, y: isize) -> Option<usize> {
         self.monsters.iter().position(|monster| {
-            monster.x as isize == x
-            && monster.y as isize == y
-            && monster.health > 0
-        })
-    }
-    
-    // ДОБАВЛЕНО: 08.12.26 поиск номера предмета по координатам
-    fn item_index(&self, x: usize, y: usize) -> Option<usize> {
-        self.items.iter().position(|&(item_x, item_y, _)| {
-            item_x == x && item_y == y
+            monster.x as isize == x && monster.y as isize == y && monster.health > 0
         })
     }
 
-    // ДОБАВЛЕНО: 08.12.26 какой предмет находится в клетке
+    // поиск номера предмета по координатам
+    fn item_index(&self, x: usize, y: usize) -> Option<usize> {
+        self.items
+            .iter()
+            .position(|&(item_x, item_y, _)| item_x == x && item_y == y)
+    }
+
+    // какой предмет находится в клетке
     pub fn item_at(&self, x: usize, y: usize) -> Option<Item> {
         let index = self.item_index(x, y)?;
         Some(self.items[index].2)
     }
 
-    // ДОБАВЛЕНО: 15.12.26 размещение выброшенного предмета на карте
+    // размещение выброшенного предмета на карте
     pub fn drop_item(&mut self, x: usize, y: usize, item: Item) -> bool {
         if self.item_at(x, y).is_some() {
             return false;
@@ -398,7 +395,7 @@ impl Level {
         true
     }
 
-    // ДОБАВЛЕНО: 08.12.26 забираем предмет с карты
+    // забираем предмет с карты
     pub fn take_item(&mut self, x: usize, y: usize) -> Option<Item> {
         let index = self.item_index(x, y)?;
         let (_, _, item) = self.items.remove(index);
@@ -406,7 +403,7 @@ impl Level {
     }
 }
 
-// ДОБАВЛЕНО: 07.12.26 трейт Index по замечанию препода
+// трейт Index по замечанию препода
 impl Index<(usize, usize)> for Level {
     type Output = Block;
 
@@ -416,34 +413,59 @@ impl Index<(usize, usize)> for Level {
     }
 }
 
-// ДОБАВЛЕНО: 07.12.26 трейт IndexMut по замечанию препода
+// трейт IndexMut по замечанию препода
 impl IndexMut<(usize, usize)> for Level {
     fn index_mut(&mut self, (x, y): (usize, usize)) -> &mut Block {
         &mut self.map[self.height - 1 - y][x]
     }
 }
 
-// ДОБАВЛЕНО: 01.12.26 получение уровня по номеру.
+// получение уровня по номеру.
 // Статический массив переводим в Vec<Vec<Block>>, чтобы карты разных размеров
 // можно было хранить в одной структуре. Карта по-прежнему хранит блоки, а не символы.
 pub fn get_level(number: usize) -> Option<Level> {
     match number {
-        1 => Some(Level::new(1, "Заброшенные коридоры",
-            LEVEL_1.iter().map(|row| row.to_vec()).collect(), 1, 5)),
-        2 => Some(Level::new(2, "Катакомбы мертвецов",
-            LEVEL_2.iter().map(|row| row.to_vec()).collect(), 1, 9)),
-        3 => Some(Level::new(3, "Ядовитые глубины",
-            LEVEL_3.iter().map(|row| row.to_vec()).collect(), 1, 13)),
-        4 => Some(Level::new(4, "Обитель призраков",
-            LEVEL_4.iter().map(|row| row.to_vec()).collect(), 1, 19)),
+        1 => Some(Level::new(
+            1,
+            "Заброшенные коридоры",
+            LEVEL_1.iter().map(|row| row.to_vec()).collect(),
+            1,
+            5,
+        )),
+        2 => Some(Level::new(
+            2,
+            "Катакомбы мертвецов",
+            LEVEL_2.iter().map(|row| row.to_vec()).collect(),
+            1,
+            9,
+        )),
+        3 => Some(Level::new(
+            3,
+            "Ядовитые глубины",
+            LEVEL_3.iter().map(|row| row.to_vec()).collect(),
+            1,
+            13,
+        )),
+        4 => Some(Level::new(
+            4,
+            "Обитель призраков",
+            LEVEL_4.iter().map(|row| row.to_vec()).collect(),
+            1,
+            19,
+        )),
         // Уровень 5: Сердце кошмара (25х29)
-        5 => Some(Level::new(5, "Сердце кошмара",
-            MAZE.iter().map(|row| row.to_vec()).collect(), 2, 25)),
+        5 => Some(Level::new(
+            5,
+            "Сердце кошмара",
+            MAZE.iter().map(|row| row.to_vec()).collect(),
+            2,
+            25,
+        )),
         _ => None,
     }
 }
 
-// ДОБАВЛЕНО: 01.12.26 шаблон лестницы (26х14).
+// шаблон лестницы (26х14).
 // Это отдельный кадр между уровнями, а не блок карты.
 const STAIRS: &str = r#"╔════════════════════════╗
 ║\                      /║
@@ -472,7 +494,7 @@ fn level_number(number: usize) -> &'static str {
     }
 }
 
-// ДОБАВЛЕНО: 01.12.26 вывод перехода на следующий уровень.
+// вывод перехода на следующий уровень.
 // Лестница в фиолетовом цвете
 // Ожидание Enter будет в основном игровом цикле при подключении уровней.
 pub fn print_transition(current: &Level, next: &Level) {
@@ -480,6 +502,10 @@ pub fn print_transition(current: &Level, next: &Level) {
     println!("За зелёной дверью вы обнаружили лестницу, ведущую глубже.\n");
     println!("\x1B[95m{}\x1B[0m", STAIRS);
     println!("\nВы спускаетесь ниже...");
-    println!("ЭТАЖ {} – {}", level_number(next.number), next.name.to_uppercase());
+    println!(
+        "ЭТАЖ {} – {}",
+        level_number(next.number),
+        next.name.to_uppercase()
+    );
     println!("Нажмите Enter, чтобы продолжить...");
 }

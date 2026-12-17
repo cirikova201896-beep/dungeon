@@ -1,32 +1,32 @@
 use crate::block::Block;
-use crate::player::Player;
-use crate::frame::Frame;
 use crate::exit::Position;
-use crate::{exit, wall, chest, puzzle, item_view};
-use crate::item::Item;
+use crate::frame::Frame;
 use crate::hud;
+use crate::item::Item;
+use crate::player::Player;
+use crate::{chest, exit, item_view, puzzle, wall};
 
-// ИЗМЕНЕНО: 07.12.26 вынесла отрисовку подземелья в отдельный файл
-// ЗАМЕЧАНИЕ 6: "Надо выводить не больше 13." ИСПРАВЛЕНО: 14.10.26
-// ИСПРАВЛЕНО: 28.10.26 вместо жёстких координат (BLOCKS) теперь 13 слотов обзора.
-// ИСПРАВЛЕНО: 18.11.26 названия слотов убраны, они были нужны только для списка блоков.
+// вынесла отрисовку подземелья в отдельный файл
+// // 13 позиций обзора игрока
+// вместо жёстких координат (BLOCKS) теперь 13 слотов обзора.
+// названия слотов убраны, они были нужны только для списка блоков.
 const VIEW: [(Position, isize, isize); 13] = [
     (Position::A, 3, -2),
-    (Position::B, 3,  2),
+    (Position::B, 3, 2),
     (Position::C, 3, -1),
-    (Position::D, 3,  1),
-    (Position::E, 3,  0),
+    (Position::D, 3, 1),
+    (Position::E, 3, 0),
     (Position::F, 2, -1),
-    (Position::G, 2,  1),
-    (Position::H, 2,  0),
+    (Position::G, 2, 1),
+    (Position::H, 2, 0),
     (Position::I, 1, -1),
-    (Position::J, 1,  1),
-    (Position::K, 1,  0),
+    (Position::J, 1, 1),
+    (Position::K, 1, 0),
     (Position::L, 0, -1),
-    (Position::M, 0,  1),
+    (Position::M, 0, 1),
 ];
 
-// ДОБАВЛЕНО: 10.12.26 размер надписи зависит от позиции стены
+// размер надписи зависит от позиции стены
 fn render_wall_mark(frame: &mut Frame, pos: Position, mark: [&str; 7]) {
     match pos {
         // Стена непосредственно перед игроком
@@ -64,7 +64,7 @@ fn render_wall_mark(frame: &mut Frame, pos: Position, mark: [&str; 7]) {
     }
 }
 
-// ДОБАВЛЕНО: 10.12.26 проверка видимости предмета впереди
+// проверка видимости предмета впереди
 fn item_path_clear(player: &Player, distance: isize) -> bool {
     // Проверяем клетки между игроком и предметом
     for forward in 1..distance {
@@ -83,7 +83,7 @@ fn item_path_clear(player: &Player, distance: isize) -> bool {
 fn render_view(player: &Player) {
     let mut frame = Frame::new();
 
-    // ДОБАВЛЕНО: 10.12.26 распределение предметов по глубине кадра
+    // распределение предметов по глубине кадра
     let item_here = player.level.item_at(player.x, player.y);
 
     let (near_size, near_bottom, middle_bottom, far_bottom) = match item_here {
@@ -95,19 +95,20 @@ fn render_view(player: &Player) {
     for (pos, forward, side) in VIEW {
         let (block_x, block_y) = player.cell_at(forward, side);
 
-        // ИСПРАВЛЕНО: 18.11.26 закрытая дверь рисуется шаблоном двери, открытая это просто проём
-        // ОТ ПРЕПОДА: можно немного упростить если использовать match как expression для присвоения
-        // в переменную а ветку пустую Floor | OpenDoor через оператор continue
-        // ИСПРАВЛЕНО: 07.12.26 match возвращает шаблон блока
+        // закрытая дверь рисуется шаблоном двери, открытая это просто проём
+        // match возвращает шаблон блока
         let block = player.block_at(block_x, block_y);
 
         let template = match block {
             Block::Wall => wall::get_wall_template(pos),
-            // ИСПРАВЛЕНО: 09.12.26 добавлены двери головоломки
-            Block::Door | Block::LockedDoor | Block::LockedExit
-            |Block::Exit | Block::PuzzleDoor(_) => exit::get_door_template(pos),
+            // добавлены двери головоломки
+            Block::Door
+            | Block::LockedDoor
+            | Block::LockedExit
+            | Block::Exit
+            | Block::PuzzleDoor(_) => exit::get_door_template(pos),
 
-            // ДОБАВЛЕНО: 08.12.26 сундук прямо перед игроком
+            // сундук прямо перед игроком
             Block::Chest(_) | Block::OpenChest => {
                 if pos != Position::K {
                     continue;
@@ -115,18 +116,15 @@ fn render_view(player: &Player) {
                 chest::get_chest_template(block == Block::OpenChest)
             }
 
-            // ДОБАВЛЕНО: 10.12.26 отображение предметов на полу
+            // отображение предметов на полу
             Block::Floor | Block::OpenDoor => {
-                if let Some(item) = player.level.item_at(
-                    block_x as usize,
-                    block_y as usize,
-                ) {
+                if let Some(item) = player.level.item_at(block_x as usize, block_y as usize) {
                     match pos {
                         // Предмет непосредственно впереди
                         Position::K => {
                             item_view::draw(&mut frame, item, near_size, 12, near_bottom);
                         }
-                        
+
                         // Предмет на расстоянии двух клеток
                         Position::H => {
                             if item_path_clear(player, 2) {
@@ -134,128 +132,107 @@ fn render_view(player: &Player) {
                             }
                         }
 
-// Предмет на расстоянии трёх клеток
-Position::E => {
-    if item_path_clear(player, 3) {
-        item_view::draw(&mut frame, item, 3, 12, far_bottom);
-    }
-}
+                        // Предмет на расстоянии трёх клеток
+                        Position::E => {
+                            if item_path_clear(player, 3) {
+                                item_view::draw(&mut frame, item, 3, 12, far_bottom);
+                            }
+                        }
 
                         // Предмет в соседней клетке слева
-                         Position::L => {
+                        Position::L => {
                             item_view::draw(&mut frame, item, 2, 3, 12);
                         }
-                        
+
                         // Предмет в соседней клетке справа
                         Position::M => {
                             item_view::draw(&mut frame, item, 2, 22, 12);
                         }
-                        
+
                         _ => {}
                     }
                 }
-                
+
                 continue;
             }
         };
 
         // дверь выхода зелёная, обычные двери комнат обычного цвета
-        // ИСПРАВЛЕНО: 07.12.26 красим только область двери
-        // ИСПРАВЛЕНО: 09.12.26 запертый выход тоже зелёный
-        // ИСПРАВЛЕНО: 09.12.26 разные объекты имеют разные цвета
+        // красим только область двери
+        // запертый выход тоже зелёный
+        // разные объекты имеют разные цвета
         let (color_area, color) = match block {
-            Block::Exit | Block::LockedExit => {
-                (Some(exit::door_area(pos)), "92")
-            }
+            Block::Exit | Block::LockedExit => (Some(exit::door_area(pos)), "92"),
 
-            Block::LockedDoor => {
-                (Some(exit::door_area(pos)), "91")
-            }
-            
-            Block::PuzzleDoor(_) => {
-                (Some(exit::door_area(pos)), "95")
-            }
-            
-            Block::Chest(_) | Block::OpenChest => {
-                (Some((7, 18, 8, 12)), "93")
-            }
-            
+            Block::LockedDoor => (Some(exit::door_area(pos)), "91"),
+
+            Block::PuzzleDoor(_) => (Some(exit::door_area(pos)), "95"),
+
+            Block::Chest(_) | Block::OpenChest => (Some((7, 18, 8, 12)), "93"),
+
             _ => (None, "0"),
         };
-        
+
         frame.overlay(template, color_area, color);
 
-        // ДОБАВЛЕНО: 09.12.26 надписи непосредственно на стенах
-        // ИСПРАВЛЕНО: 09.12.26 отдельный рисунок надписи
-        // ИСПРАВЛЕНО: 10.12.26 надписи рисуются вместе со стенами
+        // надписи непосредственно на стенах
+        // отдельный рисунок надписи
+        // надписи рисуются вместе со стенами
         if block == Block::Wall {
-            if let Some(mark) = puzzle::wall_mark(
-                player.level.number, block_x, block_y,
-            ) {
+            if let Some(mark) = puzzle::wall_mark(player.level.number, block_x, block_y) {
                 render_wall_mark(&mut frame, pos, mark);
             } else if pos == Position::K {
-                if let Some(hint) = puzzle::wall_hint(
-                    player.level.number, block_x, block_y,
-                ) {
+                if let Some(hint) = puzzle::wall_hint(player.level.number, block_x, block_y) {
                     frame.write_wall_hint(hint);
                 }
             }
         }
     }
 
-    // ДОБАВЛЕНО: 10.12.26 предмет в текущей клетке игрока
+    // предмет в текущей клетке игрока
     if let Some(item) = player.level.item_at(player.x, player.y) {
         item_view::draw(&mut frame, item, 0, 12, 12);
     }
 
-    // ДОБАВЛЕНО: 14.12.26 отображение монстра перед игроком
-    // ИСПРАВЛЕНО: 14.12.26 отображение монстров на разных расстояниях
-    // ИСПРАВЛЕНО: 17.12.26 отображение монстров и Бони
+    // отображение монстра перед игроком
+    // отображение монстров на разных расстояниях
+    // отображение монстров и Бони
     for distance in 1..=3 {
         let (x, y) = player.cell_at(distance, 0);
         if !item_path_clear(player, distance) {
             break;
         }
-        
+
         if let Some(index) = player.level.monster_index(x, y) {
             let monster = &player.level.monsters[index];
-            crate::monster::draw_monster(
-                &mut frame,
-                monster.kind,
-                distance,
-            );
+            crate::monster_view::draw_monster(&mut frame, monster.kind, distance);
             break;
         }
 
         // Боня видна только тогда, когда находится перед игроком
         if crate::bonya::is_at(player, x, y)
-        && (!player.bonya.joined
-            || !crate::bonya::danger_near(player))
-            {
-                crate::bonya::draw(
-                    &mut frame,
-                    player,
-                    distance,
-                );
-                break;
-            }
+            && (!player.bonya.joined || !crate::bonya::danger_near(player))
+        {
+            crate::bonya::draw(&mut frame, player, distance);
+            break;
         }
+    }
 
-    // ДОБАВЛЕНО: 14.12.26 отображение оружия от первого лица
+    // отображение оружия от первого лица
     if let Some(weapon) = player.weapon() {
         item_view::draw_held_weapon(&mut frame, weapon);
     }
 
-    // ДОБАВЛЕНО: 10.12.26 боковая панель игрового интерфейса
+    // боковая панель игрового интерфейса
     frame.set_panel(hud::build_panel(player));
 
     print!("{}", frame);
 }
 
 // пункт 4.4 вывод карты подземелья
-// ИСПРАВЛЕНО: 28.10.26 вынесено в отдельную функцию, чтобы main был короче
-// ИСПРАВЛЕНО: 07.12.26 убрала накопление строки при выводе карты
-// ИСПРАВЛЕНО: 17.12.26 оформление полной карты подземелья
+// вынесено в отдельную функцию, чтобы main был короче
+// убрала накопление строки при выводе карты
+// оформление полной карты подземелья
 pub fn print_map(player: &Player) {
     let map_width = player.level.width * 2 + 1;
     let legend_width = 34;
@@ -296,11 +273,7 @@ pub fn print_map(player: &Player) {
         width = full_width
     );
 
-    let title = format!(
-        "УРОВЕНЬ {} – {}",
-        player.level.number,
-        player.level.name
-    );
+    let title = format!("УРОВЕНЬ {} – {}", player.level.number, player.level.name);
 
     println!("║{:^width$}║", title, width = full_width);
     println!("╠{}╦{}╣", map_border, legend_border);
@@ -309,22 +282,17 @@ pub fn print_map(player: &Player) {
         print!("║ ");
 
         // Карта текущего уровня
-        if line >= top_padding
-            && line < top_padding + player.level.height
-        {
-            let row = player.level.height - 1
-                - (line - top_padding);
+        if line >= top_padding && line < top_padding + player.level.height {
+            let row = player.level.height - 1 - (line - top_padding);
 
             for col in 0..player.level.width {
                 if col == player.x && row == player.y {
                     print!("\x1B[96m{}\x1B[0m ", player.symbol());
                 } else if !player.seen[row][col] {
                     print!("\x1B[90m▒\x1B[0m ");
-                } else if let Some(index) = player.level.monster_index(
-                    col as isize, row as isize
-                ) {
+                } else if let Some(index) = player.level.monster_index(col as isize, row as isize) {
                     if player.level.monsters[index].kind
-                    == crate::monster::MonsterKind::DisguisedImpostor
+                        == crate::monster::MonsterKind::DisguisedImpostor
                     {
                         print!("\x1B[93mD\x1B[0m ");
                     } else {
@@ -363,15 +331,9 @@ pub fn print_map(player: &Player) {
 
         // Обозначения справа от карты
         if line == 0 {
-            println!(
-                " \x1B[93m{:^32}\x1B[0m ║",
-                "ОБОЗНАЧЕНИЯ"
-            );
+            println!(" \x1B[93m{:^32}\x1B[0m ║", "ОБОЗНАЧЕНИЯ");
         } else if let Some((symbol, color, label)) = legend.get(line - 1) {
-            println!(
-                " \x1B[{}m{:<7}\x1B[0m {:<24} ║",
-                color, symbol, label
-            );
+            println!(" \x1B[{}m{:<7}\x1B[0m {:<24} ║", color, symbol, label);
         } else {
             println!("{}║", " ".repeat(legend_width));
         }
@@ -392,8 +354,8 @@ pub fn print_map(player: &Player) {
 }
 
 // пункт 4.1 координаты игрока
-// ИСПРАВЛЕНО: 28.10.26 и тоже вынесено в отдельную функцию.
-// ИСПРАВЛЕНО: 18.11.26 список "Блоки перед игроком" убран, так как теперь есть вид от 1 лица.
+// и тоже вынесено в отдельную функцию.
+// список "Блоки перед игроком" убран, так как теперь есть вид от 1 лица.
 fn print_coordinates(player: &Player) {
     println!(
         "\nКоординаты: X = {}, Y = {}, направление = {}",
@@ -404,23 +366,25 @@ fn print_coordinates(player: &Player) {
 }
 
 // Весь вывод за один ход. Порядок: 1) координаты, 2) стены и выход
-// ИСПРАВЛЕНО: 18.11.26 карта больше не выводится каждый ход, только по команде M
+// карта больше не выводится каждый ход, только по команде M
 pub fn show(player: &Player) {
-    // ДОБАВЛЕНО: 01.12.26 номер и название текущего уровня
-    println!("\nУРОВЕНЬ {} – {} ({}х{})", player.level.number,
-        player.level.name, player.level.width, player.level.height);
+    // номер и название текущего уровня
+    println!(
+        "\nУРОВЕНЬ {} – {} ({}х{})",
+        player.level.number, player.level.name, player.level.width, player.level.height
+    );
     print_coordinates(player);
 
     // пункт 12 вид перед игроком (стены и выход из wall.rs и exit.rs)
     println!();
     render_view(player);
-    // ДОБАВЛЕНО: 14.12.26 вывод журнала событий
+    // вывод журнала событий
     hud::print_events(player);
-    
-    // ДОБАВЛЕНО: 08.12.26 инвентарь виден после каждого хода
-    // ИСПРАВЛЕНО: 10.12.26 инвентарь перенесён в боковую панель
 
-    // ДОБАВЛЕНО: 08.12.26 подсказка о предмете в текущей клетке
+    // инвентарь виден после каждого хода
+    // инвентарь перенесён в боковую панель
+
+    // подсказка о предмете в текущей клетке
     if let Some(item) = player.level.item_at(player.x, player.y) {
         hud::print_event_line(
             &format!("Вы нашли: {}. Нажмите E/У, чтобы подобрать.", item),
@@ -428,9 +392,9 @@ pub fn show(player: &Player) {
         );
     }
     print_door_hint(player);
-    // ДОБАВЛЕНО: 09.12.26 показываем надписи на стенах
+    // показываем надписи на стенах
     print_wall_hint(player);
-    // ДОБАВЛЕНО: 17.12.26 подсказки от Бони
+    // подсказки от Бони
     if player.bonya.joined && crate::bonya::danger_near(player) {
         hud::print_event_line(
             "Боня насторожилась и тихо зарычала... Рядом опасность!",
@@ -444,59 +408,46 @@ pub fn show(player: &Player) {
             );
         }
 
-    if player.bonya.joined && crate::bonya::key_near(player) {
-        hud::print_event_line(
-            "Боня принюхивается. Кажется, поблизости что-то есть.",
-            "93",
-        );
+        if player.bonya.joined && crate::bonya::key_near(player) {
+            hud::print_event_line("Боня принюхивается. Кажется, поблизости что-то есть.", "93");
+        }
     }
-}
-    
+
     // Подсказка о монстре перед игроком
-    // ИСПРАВЛЕНО: 16.12.26 подсказки для спокойного и злого призрака
+    // подсказки для спокойного и злого призрака
     let (x, y) = player.cell_at(1, 0);
     if let Some(index) = player.level.monster_index(x, y) {
         let monster = &player.level.monsters[index];
 
         if monster.kind == crate::monster::MonsterKind::DisguisedImpostor {
-            hud::print_event_line(
-                "Перед вами собака. Она спокойно смотрит на вас.",
-                "93",
-            );
-            
-            hud::print_event_line(
-                "Нажмите P/З, чтобы взаимодействовать.",
-                "95",
-            );
+            hud::print_event_line("Перед вами собака. Она спокойно смотрит на вас.", "93");
+
+            hud::print_event_line("Нажмите P/З, чтобы взаимодействовать.", "95");
         } else if monster.kind == crate::monster::MonsterKind::Ghost {
             hud::print_event_line(
                 "Перед вами призрачный страж. Он не проявляет агрессии.",
                 "96",
             );
-            
-            hud::print_event_line(
-                "Нажмите P/З, чтобы поговорить.",
-                "95",
-            );
+
+            hud::print_event_line("Нажмите P/З, чтобы поговорить.", "95");
         } else {
             hud::print_event_line(
-                &format!("Перед вами {}! Здоровье: {} HP.", monster.name, monster.health),
+                &format!(
+                    "Перед вами {}! Здоровье: {} HP.",
+                    monster.name, monster.health
+                ),
                 "91",
             );
-            
-            hud::print_event_line(
-                "Нажмите F/А, чтобы атаковать.",
-                "95",
-            );
+
+            hud::print_event_line("Нажмите F/А, чтобы атаковать.", "95");
         }
     }
     hud::finish_events();
 }
 
-
-// ДОБАВЛЕНО: 09.12.26 надписи на стенах перед игроком
-// ИСПРАВЛЕНО: 09.12.26 чтение оформленных надписей по команде P
-// ИСПРАВЛЕНО: 10.12.26 подсказки о надписях сбоку
+// надписи на стенах перед игроком
+// чтение оформленных надписей по команде P
+// подсказки о надписях сбоку
 fn print_wall_hint(player: &Player) {
     // Координаты клетки прямо перед игроком
     let (x, y) = player.cell_at(1, 0);
@@ -505,19 +456,10 @@ fn print_wall_hint(player: &Player) {
     if player.block_at(x, y) == Block::Wall {
         if let Some(hint) = puzzle::wall_hint(player.level.number, x, y) {
             if puzzle::wall_mark(player.level.number, x, y).is_some() {
-                hud::print_event_line(
-                   "На стене виднеется странная надпись.",
-                    "91",
-                );
-                hud::print_event_line(
-                    "Нажмите P/З, чтобы прочитать надпись.",
-                    "95",
-                );
+                hud::print_event_line("На стене виднеется странная надпись.", "91");
+                hud::print_event_line("Нажмите P/З, чтобы прочитать надпись.", "95");
             } else {
-                hud::print_event_line(
-                    "На стене выцарапана странная надпись:",
-                    "95",
-                );
+                hud::print_event_line("На стене выцарапана странная надпись:", "95");
                 hud::print_event_line(hint, "91");
             }
         }
@@ -528,10 +470,7 @@ fn print_wall_hint(player: &Player) {
 
     if player.block_at(left_x, left_y) == Block::Wall {
         if puzzle::wall_mark(player.level.number, left_x, left_y).is_some() {
-            hud::print_event_line(
-                "Слева виднеются странные красные символы.",
-                "91",
-            );
+            hud::print_event_line("Слева виднеются странные красные символы.", "91");
             hud::print_event_line("Повернитесь налево (A/Ф).", "95");
         }
     }
@@ -541,17 +480,14 @@ fn print_wall_hint(player: &Player) {
 
     if player.block_at(right_x, right_y) == Block::Wall {
         if puzzle::wall_mark(player.level.number, right_x, right_y).is_some() {
-            hud::print_event_line(
-                "Справа виднеются странные красные символы.",
-                "91",
-            );
+            hud::print_event_line("Справа виднеются странные красные символы.", "91");
             hud::print_event_line("Повернитесь направо (D/В).", "95");
         }
     }
 }
 
-// ДОБАВЛЕНО: 18.11.26 подсказки про двери, которые игрок нашёл рядом с собой
-// ИСПРАВЛЕНО: 08.12.26 добавлены подсказки про сундуки
+// подсказки про двери, которые игрок нашёл рядом с собой
+// добавлены подсказки про сундуки
 fn print_door_hint(player: &Player) {
     // Игрок стоит прямо в проёме открытой двери
     if player.block_at(player.x as isize, player.y as isize) == Block::OpenDoor {
@@ -565,54 +501,44 @@ fn print_door_hint(player: &Player) {
             "95",
         ),
 
-        // ДОБАВЛЕНО: 08.12.26 подсказка о запертой двери
-        Block::LockedDoor => hud::print_event_line(
-            "На двери висит замок. Вам понадобится ключ.",
-            "93",
-        ),
+        // подсказка о запертой двери
+        Block::LockedDoor => {
+            hud::print_event_line("На двери висит замок. Вам понадобится ключ.", "93")
+        }
 
         Block::OpenDoor => hud::print_event_line(
             "Перед вами открытая дверь. Её можно закрыть командой C/С.",
             "95",
         ),
 
-        // ДОБАВЛЕНО: 09.12.26 подсказки для двух состояний выхода
+        // подсказки для двух состояний выхода
         Block::LockedExit => hud::print_event_line(
             "Зелёная дверь заперта. Найдите ключ и подсказки, затем нажмите O/Щ.",
             "92",
         ),
 
-        Block::Exit => hud::print_event_line(
-            "Выход открыт! Идите вперёд (W/Ц).",
-            "92",
-        ),
+        Block::Exit => hud::print_event_line("Выход открыт! Идите вперёд (W/Ц).", "92"),
 
-        // ДОБАВЛЕНО: 08.12.26 подсказки про сундуки
+        // подсказки про сундуки
         Block::Chest(_) => hud::print_event_line(
             "Перед вами старый сундук. Нажмите O/Щ, чтобы открыть.",
             "93",
         ),
 
-        Block::OpenChest => hud::print_event_line(
-            "Перед вами открытый пустой сундук.",
-            "95",
-        ),
+        Block::OpenChest => hud::print_event_line("Перед вами открытый пустой сундук.", "95"),
 
-        // ДОБАВЛЕНО: 09.12.26 надписи на дверях головоломки
+        // надписи на дверях головоломки
         Block::PuzzleDoor(number) => {
             hud::print_event_line("На двери выгравирована надпись:", "95");
             hud::print_event_line(puzzle::door_hint(number), "95");
-            hud::print_event_line(
-                "Нажмите O/Щ для выбора. Ошибка отнимет 1 HP.",
-                "95",
-            );
+            hud::print_event_line("Нажмите O/Щ для выбора. Ошибка отнимет 1 HP.", "95");
         }
 
         _ => {}
     }
 }
 
-// ДОБАВЛЕНО: 08.12.26 вывод содержимого инвентаря
+// вывод содержимого инвентаря
 pub fn print_inventory(player: &Player) {
     println!("\n========== ИНВЕНТАРЬ ==========");
 
@@ -626,4 +552,3 @@ pub fn print_inventory(player: &Player) {
 
     println!("===============================");
 }
-

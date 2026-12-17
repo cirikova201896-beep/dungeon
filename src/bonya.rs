@@ -1,11 +1,11 @@
-use crate::player::Player;
+use crate::block::Block;
 use crate::frame::Frame;
 use crate::item::Item;
-use crate::block::Block;
 use crate::monster::{self, MonsterKind};
+use crate::player::Player;
 use std::io;
 
-// ДОБАВЛЕНО: 17.12.26 Боня — дружелюбный спутник игрока
+// Боня — дружелюбный спутник игрока
 
 pub struct Bonya {
     pub joined: bool,
@@ -25,12 +25,9 @@ impl Bonya {
     }
 }
 
-// ДОБАВЛЕНО: 17.12.26 расположение Бони
+// расположение Бони
 pub fn is_at(player: &Player, x: isize, y: isize) -> bool {
-    if !matches!(
-        player.block_at(x, y),
-        Block::Floor | Block::OpenDoor
-    ) {
+    if !matches!(player.block_at(x, y), Block::Floor | Block::OpenDoor) {
         return false;
     }
 
@@ -44,8 +41,7 @@ pub fn is_at(player: &Player, x: isize, y: isize) -> bool {
 // Проверяем, находится ли Боня перед игроком
 pub fn in_front(player: &Player) -> bool {
     let (x, y) = player.cell_at(1, 0);
-    is_at(player, x, y)
-        && player.level.monster_index(x, y).is_none()
+    is_at(player, x, y) && player.level.monster_index(x, y).is_none()
 }
 
 // Боня чувствует опасность поблизости
@@ -54,15 +50,9 @@ pub fn danger_near(player: &Player) -> bool {
         enemy.health > 0
             && !matches!(
                 enemy.kind,
-                MonsterKind::Ghost
-                    | MonsterKind::DisguisedImpostor
+                MonsterKind::Ghost | MonsterKind::DisguisedImpostor
             )
-            && monster::chase_step(
-                &player.level,
-                enemy,
-                (player.x, player.y),
-                4,
-            ).is_some()
+            && monster::chase_step(&player.level, enemy, (player.x, player.y), 4).is_some()
     })
 }
 
@@ -85,32 +75,23 @@ pub fn key_near(player: &Player) -> bool {
     false
 }
 
-// ДОБАВЛЕНО: 17.12.26 взаимодействие с Боней
+// взаимодействие с Боней
 pub fn interact(player: &mut Player) -> bool {
     if !in_front(player) {
         return false;
     }
 
     if danger_near(player) {
-        player.add_event(
-            "Боня насторожилась. Сейчас не время.",
-            "93",
-        );
+        player.add_event("Боня насторожилась. Сейчас не время.", "93");
         return true;
     }
 
     println!("\n╔{}╗", "═".repeat(72));
-    println!(
-        "║\x1B[93m{:^72}\x1B[0m║",
-        "Б О Н Я"
-    );
+    println!("║\x1B[93m{:^72}\x1B[0m║", "Б О Н Я");
     println!("╠{}╣", "═".repeat(72));
 
     if player.bonya.joined {
-        println!(
-            "║ {:<70} ║",
-            "Боня смотрит на вас и виляет хвостиком."
-        );
+        println!("║ {:<70} ║", "Боня смотрит на вас и виляет хвостиком.");
         println!("╠{}╣", "═".repeat(72));
         println!("║ {:<70} ║", "1. Погладить Боню");
         println!("║ {:<70} ║", "2. Дать косточку");
@@ -120,14 +101,8 @@ pub fn interact(player: &mut Player) -> bool {
             "║ {:<70} ║",
             "Перед вами сидит маленький йоркширский терьер."
         );
-        println!(
-            "║ {:<70} ║",
-            "На её голове красный бантик."
-        );
-        println!(
-            "║ {:<70} ║",
-            "Она осторожно смотрит на вас."
-        );
+        println!("║ {:<70} ║", "На её голове красный бантик.");
+        println!("║ {:<70} ║", "Она осторожно смотрит на вас.");
         println!("╠{}╣", "═".repeat(72));
         println!("║ {:<70} ║", "1. Дать косточку");
         println!("║ {:<70} ║", "2. Оставить её в покое");
@@ -138,9 +113,7 @@ pub fn interact(player: &mut Player) -> bool {
 
     let mut choice = String::new();
 
-    if io::stdin().read_line(&mut choice)
-        .expect("Ошибка ввода") == 0
-    {
+    if io::stdin().read_line(&mut choice).expect("Ошибка ввода") == 0 {
         return true;
     }
 
@@ -162,10 +135,7 @@ pub fn interact(player: &mut Player) -> bool {
             }
             "2" => {
                 if player.take_bone() {
-                    player.add_event(
-                        "Боня с удовольствием берёт косточку!",
-                        "93",
-                    );
+                    player.add_event("Боня с удовольствием берёт косточку!", "93");
                 } else {
                     player.add_event("У вас нет косточки.", "93");
                 }
@@ -180,19 +150,10 @@ pub fn interact(player: &mut Player) -> bool {
                     player.bonya.joined = true;
                     player.bonya.position = Some((9, 8));
 
-                    player.add_event(
-                        "Боня доверяет вам!",
-                        "92",
-                    );
-                    player.add_event(
-                        "Теперь она будет следовать за вами.",
-                        "93",
-                    );
+                    player.add_event("Боня доверяет вам!", "92");
+                    player.add_event("Теперь она будет следовать за вами.", "93");
                 } else {
-                    player.add_event(
-                        "У вас нет косточки.",
-                        "93",
-                    );
+                    player.add_event("У вас нет косточки.", "93");
                 }
             }
             "2" => {}
@@ -203,43 +164,39 @@ pub fn interact(player: &mut Player) -> bool {
     true
 }
 
-// ДОБАВЛЕНО: 17.12.26 цветные рисунки Бони
+// цветные рисунки Бони
 pub fn draw(frame: &mut Frame, player: &Player, distance: isize) {
     let picture: &[&str] = if distance >= 3 {
-        &[
-        "TRT..",
-        "GKGSS",
-        "L.L.L",
-        ]
+        &["TRT..", "GKGSS", "L.L.L"]
     } else if distance == 2 {
         &[
-        ".T.R.T...",
-        ".TGGGT...",
-        "..GKG.SSO",
-        "..WWSSSS.",
-        "..L.L.L..",
+            ".T.R.T...",
+            ".TGGGT...",
+            "..GKG.SSO",
+            "..WWSSSS.",
+            "..L.L.L..",
         ]
     } else if player.bonya.sitting {
         &[
-        ".OT..LLL..TO.",
-        ".OTGGRHRGGTO.",
-        "..OGKGGGKGO..",
-        "..OTWWKWWTO..",
-        "...OWDDDWO...",
-        "...OSWWWSO...",
-        "..OLLL.LLLO..",
+            ".OT..LLL..TO.",
+            ".OTGGRHRGGTO.",
+            "..OGKGGGKGO..",
+            "..OTWWKWWTO..",
+            "...OWDDDWO...",
+            "...OSWWWSO...",
+            "..OLLL.LLLO..",
         ]
-} else {
-    &[
-        ".OT.LLL.TO.......",
-        ".OTGRHRGTO......O",
-        "..OGKGKGO......OS",
-        "..OTWKWTO.....OSO",
-        "...OTDDOOSSSSSSO.",
-        "....OWWWSSMMSSO..",
-        "....OLL.OLL.OLL..",
-    ]
-};
+    } else {
+        &[
+            ".OT.LLL.TO.......",
+            ".OTGRHRGTO......O",
+            "..OGKGKGO......OS",
+            "..OTWKWTO.....OSO",
+            "...OTDDOOSSSSSSO.",
+            "....OWWWSSMMSSO..",
+            "....OLL.OLL.OLL..",
+        ]
+    };
 
     let start_x = (26 - picture[0].len()) / 2;
     let start_y = 13 - picture.len();
@@ -262,12 +219,7 @@ pub fn draw(frame: &mut Frame, player: &Player, distance: isize) {
                 _ => continue,
             };
 
-            frame.write_mark_at(
-                start_x + x,
-                start_y + y,
-                "█",
-                color,
-            );
+            frame.write_mark_at(start_x + x, start_y + y, "█", color);
         }
     }
 }
