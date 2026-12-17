@@ -10,6 +10,7 @@ pub enum MonsterKind {
     Hound,
     Mutant,
     Ghost,
+    AngryGhost, // ДОБАВЛЕНО: 16.12.26 враждебный призрак
     Impostor,
 }
 // ДОБАВЛЕНО: 14.12.26 характеристики монстра
@@ -174,6 +175,89 @@ fn draw_mutant(frame: &mut Frame, distance: isize) {
     }
 }
 
+// ДОБАВЛЕНО: 16.12.26 отдельный рисунок призрачного пса
+fn draw_ghost(frame: &mut Frame, distance: isize, angry: bool) {
+    let picture: &[&str] = match distance {
+        // Призрачный пёс прямо перед игроком
+        1 => &[
+            "...........H....HH....",
+            "..........HCH..HCH....",
+            "..........HCLHHHCL....",
+            ".........HCCLHHHHH....",
+            "........HCCBHKLHHH....",
+            ".......HCCCBLHHHHKK...",
+            ".....HHCCCCBCLLLCCC...",
+            "..H.HLCCCCCBCCCCCC....",
+            "..LHLCCCCCCBCLL.CC....",
+            "..LCCCCLCLCBCLL.CC....",
+            "...LCCLHHCLLCLL.HC....",
+            "..HLLHHHHHH.HHH.HHH...",
+        ],
+
+        // Призрачный пёс на расстоянии двух клеток
+        2 => &[
+            ".......H..H..",
+            "......HCHHCH.",
+            ".....HCCLHH..",
+            "....HCCBHKHK.",
+            "...HCCCBLCCC.",
+            ".HLCCCCBLC...",
+            ".LCCLCC.LC...",
+            ".HHHHHH.HH...",
+        ],
+
+        // Призрачный пёс на расстоянии трёх клеток
+        3 => &[
+            "...H.H.",
+            "..HCKH.",
+            ".HCCCC.",
+            "HHL.HH.",
+        ],
+
+        _ => return,
+    };
+
+    // Начальные координаты рисунка
+    let (start_x, start_y) = match distance {
+        1 => (2, 1),
+        2 => (6, 4),
+        _ => (9, 5),
+    };
+
+    // Рисуем призрачного пса по отдельным символам
+    for (y, line) in picture.iter().enumerate() {
+        for (x, pixel) in line.chars().enumerate() {
+            // ДОБАВЛЕНО: 16.12.26 цвет призрака зависит от его состояния
+            let color = if angry {
+                match pixel {
+                    'B' => "38;5;52",  // Тёмно-красные тени
+                    'C' => "38;5;124", // Кроваво-красная шерсть
+                    'L' => "38;5;196", // Ярко-красная шерсть
+                    'H' => "38;5;210", // Светящиеся красные края
+                    'K' => "38;5;234", // Глаза и нос
+                    _ => continue,
+                }
+            } else {
+                match pixel {
+                    'B' => "38;5;32",  // Синие тени
+                    'C' => "38;5;45",  // Голубая шерсть
+                    'L' => "38;5;123", // Светло-голубая шерсть
+                    'H' => "38;5;195", // Светящиеся края
+                    'K' => "38;5;234", // Глаза и нос
+                    _ => continue,
+                }
+            };
+
+            frame.write_mark_at(
+                start_x + x,
+                start_y + y,
+                "█",
+                color,
+            );
+        }
+    }
+}
+
 // ИСПРАВЛЕНО: 15.12.26 рисунок зависит от вида монстра и расстояния
 pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
         // ДОБАВЛЕНО: 15.12.26 отдельная отрисовка оборотня
@@ -187,6 +271,12 @@ pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
             draw_mutant(frame, distance);
             return;
         }
+
+        // ДОБАВЛЕНО: 16.12.26 отдельная отрисовка призрачного пса
+        if kind == MonsterKind::Ghost || kind == MonsterKind::AngryGhost {
+            draw_ghost(frame, distance, kind == MonsterKind::AngryGhost);
+            return;
+        }      
 
     let picture: &[&str] = match (kind, distance) {
         // Тень и призрак
@@ -275,7 +365,7 @@ pub fn draw_monster(frame: &mut Frame, kind: MonsterKind, distance: isize) {
         MonsterKind::Shadow => ("90", "97"),
         MonsterKind::Hound => ("33", "91"),
         MonsterKind::Mutant => ("32", "91"),
-        MonsterKind::Ghost => ("97", "90"),
+        MonsterKind::Ghost | MonsterKind::AngryGhost => ("97", "90"),
         MonsterKind::Impostor => ("35", "91"),
     };
 

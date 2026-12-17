@@ -329,18 +329,32 @@ pub fn show(player: &Player) {
     print_wall_hint(player);
     
     // Подсказка о монстре перед игроком
+    // ИСПРАВЛЕНО: 16.12.26 подсказки для спокойного и злого призрака
     let (x, y) = player.cell_at(1, 0);
     if let Some(index) = player.level.monster_index(x, y) {
         let monster = &player.level.monsters[index];
-        hud::print_event_line(
-            &format!("Перед вами {}! Здоровье: {} HP.", monster.name, monster.health),
-            "91",
-        );
-        
-        hud::print_event_line(
-            "Нажмите F/А, чтобы атаковать.",
-            "95",
-        );
+
+        if monster.kind == crate::monster::MonsterKind::Ghost {
+            hud::print_event_line(
+                "Перед вами призрачный страж. Он не проявляет агрессии.",
+                "96",
+            );
+            
+            hud::print_event_line(
+                "Нажмите P/З, чтобы поговорить.",
+                "95",
+            );
+        } else {
+            hud::print_event_line(
+                &format!("Перед вами {}! Здоровье: {} HP.", monster.name, monster.health),
+                "91",
+            );
+            
+            hud::print_event_line(
+                "Нажмите F/А, чтобы атаковать.",
+                "95",
+            );
+        }
     }
     hud::finish_events();
 }
@@ -455,7 +469,7 @@ fn print_door_hint(player: &Player) {
             hud::print_event_line("На двери выгравирована надпись:", "95");
             hud::print_event_line(puzzle::door_hint(number), "95");
             hud::print_event_line(
-                "Нажмите O/Щ, если считаете эту дверь правильной.",
+                "Нажмите O/Щ для выбора. Ошибка отнимет 1 HP.",
                 "95",
             );
         }

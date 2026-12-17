@@ -294,11 +294,11 @@ impl Level {
                 4 => vec![
                 Monster {
                     kind: MonsterKind::Ghost,
-                    name: "Призрак",
+                    name: "Призрачный страж",
                     x: 11,
                     y: 13,
                     health: 5,
-                    damage: 1,
+                    damage: 2,
                     chasing: false,
                     patrol_direction: 0,
                     door_waited: false,

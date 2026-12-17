@@ -17,14 +17,101 @@ use block::Block;
 use player::{Player, Step};
 use render::{show, print_map};
 
+// ДОБАВЛЕНО: 16.12.26 разговор с призрачным стражем
+fn talk_to_ghost(player: &mut Player) -> bool {
+    let (x, y) = player.cell_at(1, 0);
+
+    // Ищем монстра перед игроком
+    let index = match player.level.monster_index(x, y) {
+        Some(index) => index,
+        None => return false,
+    };
+
+    // Разозлённый призрак больше не разговаривает
+    if player.level.monsters[index].kind == monster::MonsterKind::AngryGhost {
+        player.add_event("Страж больше не желает говорить.", "91");
+        return true;
+    }
+
+    // Проверяем, что перед игроком именно призрак
+    if player.level.monsters[index].kind != monster::MonsterKind::Ghost {
+        return false;
+    }
+
+    // Выводим диалог в рамочке
+    println!("\n╔{}╗", "═".repeat(72));
+    println!("║ \x1B[96m{:^70}\x1B[0m ║", "ПРИЗРАЧНЫЙ СТРАЖ");
+    println!("╠{}╣", "═".repeat(72));
+
+    for line in [
+    "Представь, что ты идёшь по тёмному коридору.",
+    "Вдруг за спиной раздаются шаги...",
+    "Что ты сделаешь?",
+    ] {
+        println!("║ {:<70} ║", line);
+    }
+    // ДОБАВЛЕНО: 16.12.26 разделение вариантов ответа
+    println!("╠{}╦{}╣", "═".repeat(35), "═".repeat(36));
+    println!(
+        "║ {:<33} ║ {:<34} ║",
+        "1. Обернусь, чтобы узнать,",
+        "2. Продолжу идти,"
+    );
+    println!(
+        "║ {:<33} ║ {:<34} ║",
+        "   кто идёт за мной.",
+        "   не оборачиваясь."
+    );
+    
+    println!("╚{}╩{}╝", "═".repeat(35), "═".repeat(36));
+    println!("Ваш ответ (1 или 2):");
+
+    let mut answer = String::new();
+    if io::stdin().read_line(&mut answer).expect("Ошибка ввода") == 0 {
+        return true;
+    }
+
+    // Реакция призрака на ответ игрока
+    match answer.trim() {
+        "1" => {
+            player.level.monsters[index].kind = monster::MonsterKind::AngryGhost;
+            player.level.monsters[index].chasing = true;
+
+            let damage = player.level.monsters[index].damage.min(player.health());
+            player.take_damage(damage);
+
+            player.add_event("Они все оборачивались... И никто не вернулся.", "91");
+            player.add_event("Призрачный страж стал враждебным!", "91");
+            player.add_event(
+                &format!("Страж атакует! Вы потеряли {} HP.", damage),
+                "91",
+            );
+        }
+
+        "2" => {
+            player.level.monsters[index].health = 0;
+
+            player.add_event("Страж: Ты умеешь слушать мёртвых...", "96");
+            player.add_event("Не спускайся глубже без проклятого меча!", "96");
+            player.add_event("Призрачный страж растворился в воздухе.", "92");
+        }
+
+        _ => {
+            player.add_event("Нужно выбрать 1 или 2. Попробуйте снова.", "93");
+        }
+    }
+
+    true
+}
+
 fn main() {
     println!("ПОДЗЕМЕЛЬЕ");
 
     // пункт 3 игрок
     // ИСПРАВЛЕНО: 01.12.26 начинаем с первого уровня, а не с карты 25х29
-   let first_level = levels::get_level(1).expect("Первый уровень не найден");
-   let mut player = Player::new(first_level);
-
+    let first_level = levels::get_level(1).expect("Первый уровень не найден");
+    let mut player = Player::new(first_level);
+    
     println!("Найдите зелёную дверь выхода (X) и ключ от неё!");
        println!("Карта открывается постепенно, по мере того как вы идёте по подземелью.");
 
@@ -134,13 +221,16 @@ fn main() {
             }
 
             // ДОБАВЛЕНО: 09.12.26 чтение надписей на стенах
+            // ИСПРАВЛЕНО: 16.12.26 чтение надписей и разговор с призраком
             "P" | "p" | "З" | "з" => {
-                let (x, y) = player.cell_at(1, 0);
-                
-                if player.block_ahead() == Block::Wall {
-                    puzzle::read_wall_hint(player.level.number, x, y);
-                } else {
-                    println!("Перед вами нет надписи.");
+                if !talk_to_ghost(&mut player) {
+                    let (x, y) = player.cell_at(1, 0);
+                    
+                    if player.block_ahead() == Block::Wall {
+                        puzzle::read_wall_hint(player.level.number, x, y);
+                    } else {
+                        player.add_event("Перед вами нет надписи.", "0");
+                    }
                 }
                 None
             }
@@ -166,22 +256,32 @@ fn main() {
                     // ДОБАВЛЕНО: 09.12.26 выбор одной из четырёх дверей
                     Block::PuzzleDoor(number) => {
                         if !player.has_exit_key() {
-                            println!("Найдите ключ этого этажа.");
+                            player.add_event("Найдите ключ этого этажа.", "93");
                         } else if player.unlock_exit_ahead() {
-                            println!("Вы выбрали правильную дверь!");
-                            println!("Вы открыли дверь выхода!");
+                            player.add_event("Вы выбрали правильную дверь!", "92");
+                            player.add_event("Вы открыли дверь выхода!", "92");
                         } else {
-
-                            println!("Вы выбрали неправильную дверь.");
-                            
+                            // ДОБАВЛЕНО: 17.12.26 урон за неправильный выбор двери
+                            player.take_damage(1);
+                            player.add_event(
+                                "Неправильная дверь! Вы потеряли 1 HP.",
+                                "91",
+                            );
                             match number {
-                                2 => println!("За дверью послышалось низкое рычание..."),
-                                3 => println!("Кто-то резко ударил в дверь изнутри!"),
-                                4 => println!("Из замочной скважины потянуло холодом..."),
+                                2 => player.add_event(
+                                    "За дверью послышалось низкое рычание...", "91"
+                                ),
+                                3 => player.add_event(
+                                    "Кто-то резко ударил в дверь изнутри!", "91"
+                                ),
+                                4 => player.add_event(
+                                    "Из замочной скважины потянуло холодом...", "96"
+                                ),
                                 _ => {}
                             }
-                            
-                            println!("Дверь осталась запертой. Ключ сохранён.");
+                            player.add_event(
+                                "Дверь осталась запертой. Ключ сохранён.", "93"
+                            );
                         }
                     }
 

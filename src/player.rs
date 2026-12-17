@@ -365,6 +365,11 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                 continue;
             }
 
+            // ДОБАВЛЕНО: 16.12.26 спокойный призрак не нападает первым
+            if monster.kind == crate::monster::MonsterKind::Ghost {
+                continue;
+            }
+
             let name = monster.name;
             let damage = monster.damage.min(self.health);
             let was_chasing = monster.chasing;
@@ -520,6 +525,12 @@ pub fn unlock_exit_ahead(&mut self) -> bool {
                 return;
             }
         };
+
+        // ДОБАВЛЕНО: 16.12.26 призрак становится враждебным при нападении
+        if self.level.monsters[index].kind == crate::monster::MonsterKind::Ghost {
+            self.level.monsters[index].kind = crate::monster::MonsterKind::AngryGhost;
+            self.add_event("Призрачный страж стал враждебным!", "91");
+        }
 
         // Наносим монстру урон
         let monster = &mut self.level.monsters[index];
